@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/core/" />
+  <Folder Name="/src/core/application/">
+    <Project Path="RadarCiudadano.Core.Application/RadarCiudadano.Core.Application.csproj" Id="eb647684-48fc-45f6-bd6c-640da6fb0d57" />
+  </Folder>
+  <Folder Name="/src/core/domain/">
+    <Project Path="RadarCiudadano.Core.Domain/RadarCiudadano.Core.Domain.csproj" Id="13fc5570-5d0e-4fcc-b1f3-4b77e6150fd5" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/" />
+  <Folder Name="/src/infrastructure/persistence/">
+    <Project Path="RadarCiudadano.Infraestructure.Persistence/RadarCiudadano.Infraestructure.Persistence.csproj" Id="544c5fdb-546a-4540-acb8-77fee61e3dde" />
+  </Folder>
+  <Folder Name="/src/presentation/" />
+  <Folder Name="/src/presentation/app/">
+    <Project Path="RadarCiudadano.WebApp/RadarCiudadano.WebApp.csproj" Id="0cc95f0e-3f0e-4aaf-8de6-7c9fa214505e" />
+  </Folder>
+</Solution>
