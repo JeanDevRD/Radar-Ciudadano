@@ -12,7 +12,7 @@
   </Folder>
   <Folder Name="/src/Infrastructure/" />
   <Folder Name="/src/Infrastructure/identity/">
-    <Project Path="ClassLibrary1/RadarCiudadano.Infrastructure.Identity.csproj" Id="5f6f82a2-274a-4173-824c-898701b7d26a" />
+    <Project Path="RadareCiudadano.Infraestructure.Identity/RadareCiudadano.Infraestructure.Identity.csproj" Id="f4f09cd2-4872-484b-9dd0-dfa226fd5688" />
   </Folder>
   <Folder Name="/src/infrastructure/persistence/">
     <Project Path="RadarCiudadano.Infraestructure.Persistence/RadarCiudadano.Infraestructure.Persistence.csproj" Id="544c5fdb-546a-4540-acb8-77fee61e3dde" />
