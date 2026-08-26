@@ -1,10 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
-namespace RadareCiudadano.Infraestructure.Identity.Entities
+namespace RadarCiudadano.Infraestructure.Identity.Entities
 {
-    internal class AppUser
+    public class AppUser : IdentityUser
     {
+        [Required]
+        [StringLength(100)]
+        public required string Name { get; set; }
+
+        public int InstitucionId { get; set; } 
+
+        public bool Status { get; set; } // true = Activo, false = Inactivo
+
+    
+
     }
 }

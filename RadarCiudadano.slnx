@@ -11,7 +11,9 @@
     <Project Path="RadarCiudadano.Core.Domain/RadarCiudadano.Core.Domain.csproj" Id="13fc5570-5d0e-4fcc-b1f3-4b77e6150fd5" />
   </Folder>
   <Folder Name="/src/Infrastructure/" />
-  <Folder Name="/src/Infrastructure/identity/" />
+  <Folder Name="/src/Infrastructure/identity/">
+    <Project Path="RadareCiudadano.Infraestructure.Identity/RadareCiudadano.Infraestructure.Identity.csproj" Id="f4f09cd2-4872-484b-9dd0-dfa226fd5688" />
+  </Folder>
   <Folder Name="/src/infrastructure/persistence/">
     <Project Path="RadarCiudadano.Infraestructure.Persistence/RadarCiudadano.Infraestructure.Persistence.csproj" Id="544c5fdb-546a-4540-acb8-77fee61e3dde" />
   </Folder>

@@ -1,4 +1,4 @@
-﻿namespace RadareCiudadano.Infraestructure.Identity
+﻿namespace RadarCiudadano.Infraestructure.Identity
 {
     public class Class1
     {

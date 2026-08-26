@@ -4,7 +4,12 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Domain.Enums
 {
-    internal class Role
+    public enum Role
     {
+        Administrator,
+        Manager,
+        Citizen,
+        Map,
+
     }
 }
