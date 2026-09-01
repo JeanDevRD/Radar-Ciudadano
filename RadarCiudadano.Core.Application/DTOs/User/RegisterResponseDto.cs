@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace RadarCiudadano.Core.Application.DTOs.User
+{
+    public class RegisterResponseDto
+    {
+        public string? Id { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+        public string? Email { get; set; }
+        public string? UserName { get; set; }
+        public bool IsVerified { get; set; }
+        public string Role { get; set; } = string.Empty;
+        public bool HasError { get; set; }
+        public string? ErrorMessage { get; set; }
+    }
+}

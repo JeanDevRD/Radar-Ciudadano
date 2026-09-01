@@ -8,10 +8,13 @@ namespace RadarCiudadano.Infraestructure.Identity.Entities
         [Required]
         [StringLength(100)]
         public required string Name { get; set; }
+        [Required]
+        [StringLength(100)]
+        public required string LastName { get; set; }
 
         public int InstitucionId { get; set; } 
 
-        public bool Status { get; set; } // true = Activo, false = Inactivo
+        public bool Status { get; set; } 
 
     
 

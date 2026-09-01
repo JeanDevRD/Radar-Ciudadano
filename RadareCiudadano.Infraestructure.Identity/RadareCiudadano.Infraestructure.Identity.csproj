@@ -15,4 +15,8 @@
     <ProjectReference Include="..\RadarCiudadano.Core.Domain\RadarCiudadano.Core.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Configurations\" />
+  </ItemGroup>
+
 </Project>
