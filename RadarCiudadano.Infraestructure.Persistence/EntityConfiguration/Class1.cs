@@ -1,6 +1,6 @@
 ﻿namespace RadarCiudadano.Infraestructure.Persistence
 {
-    public class Class1
+    public class RadarCiudadanoContext
     {
 
     }

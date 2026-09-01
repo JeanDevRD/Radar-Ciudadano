@@ -1,8 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "p4quhasuosQ=",
+  "dgSpecHash": "JNKXpdGk3QM=",
   "success": true,
   "projectFilePath": "C:\\Users\\Zorcis Estefani\\Desktop\\RadarCiudadano\\RadarCiudadano.WebApp\\RadarCiudadano.WebApp.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\Zorcis Estefani\\.nuget\\packages\\microsoft.entityframeworkcore\\10.0.11\\microsoft.entityframeworkcore.10.0.11.nupkg.sha512",
+    "C:\\Users\\Zorcis Estefani\\.nuget\\packages\\microsoft.entityframeworkcore.abstractions\\10.0.11\\microsoft.entityframeworkcore.abstractions.10.0.11.nupkg.sha512",
+    "C:\\Users\\Zorcis Estefani\\.nuget\\packages\\microsoft.entityframeworkcore.analyzers\\10.0.11\\microsoft.entityframeworkcore.analyzers.10.0.11.nupkg.sha512"
+  ],
   "logs": []
 }
