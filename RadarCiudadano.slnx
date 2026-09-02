@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/core/" />
   <Folder Name="/src/core/application/">
@@ -10,6 +13,9 @@
   <Folder Name="/src/Infrastructure/" />
   <Folder Name="/src/infrastructure/persistence/">
     <Project Path="RadarCiudadano.Infraestructure.Persistence/RadarCiudadano.Infraestructure.Persistence.csproj" Id="544c5fdb-546a-4540-acb8-77fee61e3dde" />
+  </Folder>
+  <Folder Name="/src/Infrastructure/Shared/">
+    <Project Path="RadarCiudadano.Infrastructure.Shared/RadarCiudadano.Infrastructure.Shared.csproj" Id="b4259151-2eb6-46a9-8344-ec951a3c5554" />
   </Folder>
   <Folder Name="/src/presentation/" />
   <Folder Name="/src/presentation/app/">

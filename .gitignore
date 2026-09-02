@@ -1,0 +1,14 @@
+# Visual Studio
+.vs/
+
+# Build output
+**/obj/
+**/bin/
+
+# NuGet
+**/packages/
+*.user
+*.suo
+
+# Logs
+*.log
