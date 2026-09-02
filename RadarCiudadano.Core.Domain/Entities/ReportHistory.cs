@@ -11,5 +11,8 @@ namespace RadarCiudadano.Core.Domain.Entities
         public DateTime ReportDate { get; set; }
 
         public required string ActionPerformed { get; set; }
+        public string? PreviousStatus { get; set; }
+        public string? NewStatus { get; set; }
+        public string? Observations { get; set; }
     }
 }

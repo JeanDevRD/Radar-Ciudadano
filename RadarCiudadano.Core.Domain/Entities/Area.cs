@@ -8,7 +8,7 @@ namespace RadarCiudadano.Core.Domain.Entities
         public Institution? Institution { get; set; }
 
         public bool IsActive { get; set; }
-        public ICollection<Report> Reports { get; set; } = [];
 
+        public ICollection<Report> Reports { get; set; } = [];
     }
 }

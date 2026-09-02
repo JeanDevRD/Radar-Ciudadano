@@ -12,6 +12,8 @@ namespace RadarCiudadano.Core.Domain.Entities
         public required string Status { get; set; }
 
         public DateTime OpeningDate { get; set; }
+        public DateTime? ClosingDate { get; set; }
+
         public ICollection<Report> Reports { get; set; } = [];
     }
 }

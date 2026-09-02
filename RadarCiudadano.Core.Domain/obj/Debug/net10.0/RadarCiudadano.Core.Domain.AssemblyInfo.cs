@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RadarCiudadano.Core.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+75afbcaef1fa97c71f38d7ac0685bf8215b3d3a3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+03079b76119566045b5f2f78c0d99396bb36f962")]
 [assembly: System.Reflection.AssemblyProductAttribute("RadarCiudadano.Core.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RadarCiudadano.Core.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

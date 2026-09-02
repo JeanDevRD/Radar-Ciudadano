@@ -9,6 +9,7 @@ namespace RadarCiudadano.Core.Domain.Entities
 
         public required string SourceType { get; set; }
         public required int ExtractionFrequencyMinutes { get; set; }
-
+        public string? ParametersJson { get; set; }
+        public DateTime? LastExecution { get; set; }
     }
 }
