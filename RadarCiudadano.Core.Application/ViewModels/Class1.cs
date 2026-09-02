@@ -1,4 +1,4 @@
-﻿namespace RadarCiudadano.Core.Application
+﻿namespace RadarCiudadano.Core.Application.ViewModels
 {
     public class Class1
     {

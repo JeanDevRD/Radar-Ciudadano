@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RadarCiudadano.WebApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e321aa4a703d8f5c66831170656f9f2f12f4b252")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+96e16582eff87e2340e8596d6ae81dd347b4101f")]
 [assembly: System.Reflection.AssemblyProductAttribute("RadarCiudadano.WebApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RadarCiudadano.WebApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

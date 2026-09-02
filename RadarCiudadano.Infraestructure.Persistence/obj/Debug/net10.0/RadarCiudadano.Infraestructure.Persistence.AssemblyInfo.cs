@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RadarCiudadano.Infraestructure.Persistence")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1804e5b3291925620a224261154eb999e43a75b3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+96e16582eff87e2340e8596d6ae81dd347b4101f")]
 [assembly: System.Reflection.AssemblyProductAttribute("RadarCiudadano.Infraestructure.Persistence")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RadarCiudadano.Infraestructure.Persistence")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

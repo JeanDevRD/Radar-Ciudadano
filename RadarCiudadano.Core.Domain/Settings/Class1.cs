@@ -1,6 +1,6 @@
 ﻿namespace RadarCiudadano.Core.Domain
 {
-    public class BaseEntity
+    public class Class1
     {
 
     }
