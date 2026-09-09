@@ -6,14 +6,17 @@ namespace RadarCiudadano.Core.Application.DTOs.User
 {
     public class SaveUserDto
     {
-        public string? Id { get; set; }
-        public required string Name { get; set; }
-        public required string LastName { get; set; }
-        public string? InstitucionId { get; set; }
-        public required string Email { get; set; }
-        public required string UserName { get; set; }
-        public required string Password { get; set; }
-        public required string ConfirmPassword { get; set; }
-        public required string Role { get; set; }
+        public string? Id { get; set; }            
+        public string Name { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string? Phone { get; set; }
+        public string? PhotoUrl { get; set; }
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty; 
+        public int? InstitucionId { get; set; }   
+        public int? AreaId { get; set; }
     }
 }

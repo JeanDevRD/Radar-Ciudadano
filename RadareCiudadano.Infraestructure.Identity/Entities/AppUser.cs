@@ -10,13 +10,12 @@ namespace RadarCiudadano.Infraestructure.Identity.Entities
         public required string Name { get; set; }
         [Required]
         [StringLength(100)]
-        public required string LastName { get; set; }
-
-        public int InstitucionId { get; set; } 
-
-        public bool Status { get; set; } 
-
-    
+        public  required string LastName { get; set; }
+        public int? InstitucionId { get; set; }   
+        public int? AreaId { get; set; }        
+        public bool IsActive { get; set; }
+        public string? PhotoUrl { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     }
 }

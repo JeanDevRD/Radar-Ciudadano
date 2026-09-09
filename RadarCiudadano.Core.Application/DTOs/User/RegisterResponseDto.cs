@@ -14,6 +14,6 @@ namespace RadarCiudadano.Core.Application.DTOs.User
         public bool IsVerified { get; set; }
         public string Role { get; set; } = string.Empty;
         public bool HasError { get; set; }
-        public string? ErrorMessage { get; set; }
+        public List<string>? ErrorMessage { get; set; }
     }
 }
