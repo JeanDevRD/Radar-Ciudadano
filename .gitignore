@@ -2,13 +2,14 @@
 .vs/
 .vscode/
 
-# Build
-bin/
-obj/
+# Build output
+**/obj/
+**/bin/
 
-# User-specific files
+# NuGet
+**/packages/
 *.user
 *.suo
 
-# NuGet
-packages/
+# Logs
+*.log
