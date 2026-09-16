@@ -75,5 +75,7 @@ namespace RadarCiudadano.Infraestructure.Persistence.Repositories
             }
             return query;
         }
+
+
     }
 }
