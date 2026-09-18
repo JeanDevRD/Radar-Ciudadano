@@ -1,10 +1,14 @@
 using RadarCiudadano.Infraestructure.Persistence;
+using RadarCiudadano.Infrastructure.Shared;
+using RadarCiudadano.Core.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddPersistenceServices(builder.Configuration);
+builder.Services.AddSharedLayer(builder.Configuration);
+builder.Services.AddApplicationLayer();
 
 var app = builder.Build();
 

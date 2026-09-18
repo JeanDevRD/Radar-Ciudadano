@@ -10,6 +10,8 @@
     <ProjectReference Include="..\RadarCiudadano.Core.Application\RadarCiudadano.Core.Application.csproj" />
     <ProjectReference Include="..\RadarCiudadano.Core.Domain\RadarCiudadano.Core.Domain.csproj" />
     <ProjectReference Include="..\RadarCiudadano.Infraestructure.Persistence\RadarCiudadano.Infraestructure.Persistence.csproj" />
+    <ProjectReference Include="..\RadarCiudadano.Infrastructure.Shared\RadarCiudadano.Infrastructure.Shared.csproj" />
+    <ProjectReference Include="..\RadareCiudadano.Infraestructure.Identity\RadareCiudadano.Infraestructure.Identity.csproj" />
   </ItemGroup>
 
 </Project>

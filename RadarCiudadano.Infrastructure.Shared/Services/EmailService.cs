@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using RadarCiudadano.Core.Domain.Settings;
-namespace RadarCiudadano.Infrastructure.Shared
+namespace RadarCiudadano.Infrastructure.Shared.Services
 {
     public class EmailService : IEmailService
     {
