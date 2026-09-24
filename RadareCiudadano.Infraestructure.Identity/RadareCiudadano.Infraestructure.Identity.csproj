@@ -9,10 +9,18 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.12" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.6" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\RadarCiudadano.Core.Application\RadarCiudadano.Core.Application.csproj" />
     <ProjectReference Include="..\RadarCiudadano.Core.Domain\RadarCiudadano.Core.Domain.csproj" />
+    <ProjectReference Include="..\RadarCiudadano.Infraestructure.Persistence\RadarCiudadano.Infraestructure.Persistence.csproj" />
+    <ProjectReference Include="..\RadarCiudadano.Infrastructure.Shared\RadarCiudadano.Infrastructure.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Configurations\" />
   </ItemGroup>
 
 </Project>
