@@ -30,6 +30,12 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .HasMaxLength(1000);
 
             builder.HasIndex(rh => rh.ReportId);
+
+            builder.Property(rh => rh.IpAddress)
+                .HasMaxLength(45);
+
+            builder.Property(rh => rh.IsPublicResponse)
+                .IsRequired();
         }
     }
 }

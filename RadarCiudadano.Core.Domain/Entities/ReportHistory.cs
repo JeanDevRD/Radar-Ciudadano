@@ -14,5 +14,17 @@ namespace RadarCiudadano.Core.Domain.Entities
         public string? PreviousStatus { get; set; }
         public string? NewStatus { get; set; }
         public string? Observations { get; set; }
+
+        // NUEVO — RN-05: IP del gestor/administrador que hizo el cambio
+        // (cambio de estado, reasignación, edición de prioridad, etc.).
+        // El ciudadano nunca inicia sesión, así que en la fila de creación
+        // del reporte (UserId = null) este campo se deja en null también.
+        public string? IpAddress { get; set; }
+
+        // NUEVO: true cuando esta entrada es una respuesta visible para el
+        // ciudadano en la consulta pública por código (en vez de una acción
+        // interna de gestión, que nunca se le muestra).
+        public bool IsPublicResponse { get; set; }
+
     }
 }

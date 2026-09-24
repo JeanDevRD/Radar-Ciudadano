@@ -9,6 +9,8 @@ namespace RadarCiudadano.Core.Application.DTOs.Category
         public required int InstitutionId { get; set; }
         public InstitutionDto? Institution { get; set; }
 
+        public required string Name { get; set; }
+
         public string? Description { get; set; }
         public bool IsActive { get; set; }
 

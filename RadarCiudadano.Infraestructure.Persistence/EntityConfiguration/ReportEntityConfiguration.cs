@@ -51,6 +51,26 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
             builder.Property(r => r.RegistrationDate)
                 .IsRequired();
 
+
+            builder.Property(r => r.AssignedUserId)
+                .HasMaxLength(450); 
+
+            builder.Property(r => r.IsDeleted)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            builder.Property(r => r.SourceUrl)
+                .HasMaxLength(500);
+
+            builder.Property(r => r.AttachmentFileName)
+                .HasMaxLength(300);
+
+            builder.Property(r => r.AttachmentStoredFileName)
+                .HasMaxLength(100);
+
+            builder.Property(r => r.AttachmentContentType)
+                .HasMaxLength(100);
+
             builder.HasIndex(r => r.TrackingCode)
                 .IsUnique();
 
@@ -59,6 +79,7 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .HasForeignKey(r => r.InstitutionId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+     
             builder.HasOne(r => r.Area)
                 .WithMany(a => a.Reports)
                 .HasForeignKey(r => r.AreaId)
@@ -78,6 +99,12 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .WithOne(rh => rh.Report)
                 .HasForeignKey(rh => rh.ReportId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // filtro global: todo Where/Select/Include sobre Report
+            // excluye automáticamente los borrados lógicamente. Para verlos
+            // a propósito (ej. un reporte de auditoría), usar
+            // .IgnoreQueryFilters() explícitamente en esa consulta.
+            builder.HasQueryFilter(r => !r.IsDeleted);
         }
     }
 }

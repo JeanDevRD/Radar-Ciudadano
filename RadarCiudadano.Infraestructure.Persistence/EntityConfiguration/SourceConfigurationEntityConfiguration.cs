@@ -19,9 +19,17 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .IsRequired();
 
             builder.Property(sc => sc.ParametersJson)
-                .HasColumnType("nvarchar(max)");
+                .HasColumnType("jsonb");
 
             builder.Property(sc => sc.LastExecution);
+
+            builder.Property(sc => sc.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(src => src.IsActive)
+                .IsRequired()
+                .HasDefaultValue(true);
         }
     }
 }
