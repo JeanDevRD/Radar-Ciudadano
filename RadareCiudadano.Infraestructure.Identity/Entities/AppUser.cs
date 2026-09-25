@@ -9,15 +9,19 @@ namespace RadarCiudadano.Infraestructure.Identity.Entities
         [StringLength(100)]
         public required string Name { get; set; }
 
-        // NUEVO
+        [Required]
         [StringLength(100)]
-        public string? LastName { get; set; }
+        public required string LastName { get; set; }
 
-        public int? InstitucionId { get; set; } 
+        // Nullable: el Administrador General (MAP) no pertenece a ninguna institución.
+        public int? InstitucionId { get; set; }
 
         public bool Status { get; set; } // true = Activo, false = Inactivo
 
-    
+        public string? PhotoUrl { get; set; }
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+      
     }
 }

@@ -1,6 +1,7 @@
 using RadarCiudadano.Infraestructure.Persistence;
 using RadarCiudadano.Infrastructure.Shared;
 using RadarCiudadano.Core.Application;
+using RadareCiudadano.Infraestructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddSharedLayer(builder.Configuration);
+builder.Services.AddIdentityLayer(builder.Configuration);
 builder.Services.AddApplicationLayer();
 
 
