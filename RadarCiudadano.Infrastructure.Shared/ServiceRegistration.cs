@@ -11,9 +11,9 @@ namespace RadarCiudadano.Infrastructure.Shared
         public static void AddSharedLayer(this IServiceCollection services, IConfiguration confi)
         {
             #region Configurations
-            //services.Configure<MailSettings>(confi.GetSection("MailSettings"));
+            services.Configure<MailSettings>(confi.GetSection("MailSettings"));
             //services.Configure<GeminiSettings>(confi.GetSection("AiSettings"));
-            //services.Configure<AppSettings>(confi.GetSection("AppSettings"));
+            services.Configure<AppSettings>(confi.GetSection("AppSettings"));
 
             #endregion
 
