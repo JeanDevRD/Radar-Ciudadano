@@ -45,10 +45,14 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
                 return response;
             }
 
+            // CAMBIO: mensaje actualizado — EmailConfirmed ya no representa el
+            // flujo nativo de confirmación de correo de Identity, sino si el
+            // usuario completó la activación por el enlace (ver
+            // BaseAccountService.RegisterUser / ResetPasswordAsync).
             if (!user.EmailConfirmed)
             {
                 response.HasError = true;
-                response.Errors.Add($"La cuenta {loginDto.UserName} no está activa. Debes verificar tu correo electrónico.");
+                response.Errors.Add($"La cuenta {loginDto.UserName} aún no ha sido activada. Revisa el enlace de activación que enviamos a tu correo.");
                 return response;
             }
 
@@ -80,7 +84,6 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             response.IsVerified = user.EmailConfirmed;
             response.Role = rolesList.FirstOrDefault() ?? "";
             response.InstitucionId = user.InstitucionId;
-  
 
             return response;
         }

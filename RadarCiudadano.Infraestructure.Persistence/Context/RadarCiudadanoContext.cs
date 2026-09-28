@@ -17,6 +17,7 @@ namespace RadarCiudadano.Infraestructure.Persistence.Context
         public DbSet<Report> Reports { get; set; }
         public DbSet<ReportHistory> ReportsHistory { get; set; }
         public DbSet<SourceConfiguration> SourceConfigurations { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

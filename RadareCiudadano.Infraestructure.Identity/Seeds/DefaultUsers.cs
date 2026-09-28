@@ -23,9 +23,9 @@ namespace RadareCiudadano.Infraestructure.Identity.Seeds
                 Email = mapAdminEmail,
                 UserName = mapAdminEmail,
                 EmailConfirmed = true,
-                IsActive = true,
+                Status = true,
                 InstitucionId = null, // el Administrador General no pertenece a ninguna institución
-                AreaId = null
+                
             };
 
             var result = await userManager.CreateAsync(mapAdmin, "Cambiar123!*");

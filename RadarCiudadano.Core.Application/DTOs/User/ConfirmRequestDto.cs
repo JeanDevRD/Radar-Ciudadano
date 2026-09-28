@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace RadarCiudadano.Core.Application.DTOs.User
 {
     public class ConfirmRequestDto
