@@ -18,5 +18,8 @@ namespace RadarCiudadano.Core.Application.DTOs.ReportHistory
         public string? PreviousStatus { get; set; }
         public string? NewStatus { get; set; }
         public string? Observations { get; set; }
+
+        public string? IpAddress { get; set; }
+        public bool IsPublicResponse { get; set; }
     }
 }

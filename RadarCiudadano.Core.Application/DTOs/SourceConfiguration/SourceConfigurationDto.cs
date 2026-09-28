@@ -11,9 +11,11 @@ namespace RadarCiudadano.Core.Application.DTOs.SourceConfiguration
         public required int InstitutionId { get; set; }
         public InstitutionDto? Institution { get; set; }
 
+        public required string Name { get; set; }
         public required string SourceType { get; set; }
         public required int ExtractionFrequencyMinutes { get; set; }
         public string? ParametersJson { get; set; }
         public DateTime? LastExecution { get; set; }
+        public bool IsActive { get; set; }
     }
 }
