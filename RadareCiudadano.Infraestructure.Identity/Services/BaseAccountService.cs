@@ -449,7 +449,7 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
 
             // Este SÍ es el lugar correcto para tocar Status: es literalmente
             // el interruptor de activar/desactivar del administrador.
-            user.Status = dto.IsActive;
+            user.Status = dto.Status;
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded) return null;
@@ -473,7 +473,7 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
                 Phone = user.PhoneNumber,
                 PhotoUrl = user.PhotoUrl,
                 IsVerified = user.EmailConfirmed,
-                IsActive = user.Status,
+                Status = user.Status,
                 InstitucionId = user.InstitucionId,
                 Role = rolesList.FirstOrDefault() ?? ""
             };
