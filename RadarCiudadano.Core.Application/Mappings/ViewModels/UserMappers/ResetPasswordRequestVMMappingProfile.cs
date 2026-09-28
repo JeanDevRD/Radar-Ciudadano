@@ -1,10 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿using AutoMapper;
+using RadarCiudadano.Core.Application.DTOs.User;
+using RadarCiudadano.Core.Application.ViewModels.User;
 namespace RadarCiudadano.Core.Application.Mappings.ViewModels.UserMappers
 {
-    internal class ResetPasswordRequestVMMappingProfile
-    {
+    public class ResetPasswordRequestVMMappingProfile : Profile
+    { 
+        public ResetPasswordRequestVMMappingProfile()
+        {
+            CreateMap<ResetPasswordRequestDto, ResetPasswordRequestViewModel>()
+                .ReverseMap();
+        }
     }
 }

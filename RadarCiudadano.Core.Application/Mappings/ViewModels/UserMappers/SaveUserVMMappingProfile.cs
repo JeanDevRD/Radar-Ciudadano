@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿using AutoMapper;
+using RadarCiudadano.Core.Application.DTOs.User;
+using RadarCiudadano.Core.Application.ViewModels.User;
 namespace RadarCiudadano.Core.Application.Mappings.ViewModels.UserMappers
 {
-    internal class SaveVMMappingProfile
+    public class SaveUserVMMappingProfile : Profile
     {
+        public SaveUserVMMappingProfile()
+        {
+            CreateMap<SaveUserDto, SaveUserViewModel>();
+        }
     }
 }

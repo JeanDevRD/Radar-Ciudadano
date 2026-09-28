@@ -4,7 +4,11 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Application.ViewModels.User
 {
-    internal class ResetPawwordRequestViewModel
+    public class ResetPasswordRequestViewModel
     {
+        public required string UserId { get; set; }
+        public required string Token { get; set; }
+        public required string Password { get; set; }
+        public required string ConfirmPassword { get; set; }
     }
 }

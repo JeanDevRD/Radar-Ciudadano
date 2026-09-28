@@ -4,7 +4,9 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Application.ViewModels.User
 {
-    internal class ForgotPasswordRequestViewModel
+    public class ForgotPasswordRequestViewModel
     {
+        public required string Email { get; set; }
+        public string? Origin { get; set; }
     }
 }

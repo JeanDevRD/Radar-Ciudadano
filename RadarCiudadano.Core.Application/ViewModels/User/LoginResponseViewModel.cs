@@ -4,7 +4,8 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Application.ViewModels.User
 {
-    internal class LoginResponseViewModel
+    public class LoginResponseViewModel
     {
+
     }
 }

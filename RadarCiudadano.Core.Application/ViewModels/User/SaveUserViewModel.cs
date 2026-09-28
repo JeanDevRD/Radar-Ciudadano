@@ -4,7 +4,7 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Application.ViewModels.User
 {
-    internal class SaveUserViewModel
+    public class SaveUserViewModel
     {
     }
 }
