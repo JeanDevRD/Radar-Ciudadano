@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -17,13 +18,13 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IEmailService _emailService;
-        private readonly AppSettings _appSettings;
+        
 
-        protected BaseAccountService(UserManager<AppUser> userManager, IEmailService emailService, IOptions<AppSettings> appSettings)
+        protected BaseAccountService(UserManager<AppUser> userManager, IEmailService emailService)
         {
             _userManager = userManager;
             _emailService = emailService;
-            _appSettings = appSettings.Value;
+            
         }
 
         public virtual async Task<RegisterResponseDto> RegisterUser(SaveUserDto saveDto, string? origin, bool? isApi = false)

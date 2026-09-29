@@ -1,31 +1,90 @@
-html {
-  font-size: 14px;
+:root {
+    --ink: #16233b;
+    --brick: #a93440;
+    --paper: #f5f6f8;
+    --font-title: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --bs-primary: #1f4e8c;
+    --bs-primary-rgb: 31, 78, 140;
+    --bs-link-color-rgb: 31, 78, 140;
+    --bs-link-hover-color-rgb: 23, 59, 107;
+    --bs-body-font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bs-body-color: #1e2635;
+    --bs-secondary-color: #586275;
+    --bs-border-color: #d9dee7;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+h1, h2 {
+    font-family: var(--font-title);
+    color: var(--ink);
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: 6px;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.btn-primary {
+    --bs-btn-bg: #1f4e8c;
+    --bs-btn-border-color: #1f4e8c;
+    --bs-btn-hover-bg: #173b6b;
+    --bs-btn-hover-border-color: #173b6b;
+    --bs-btn-active-bg: #173b6b;
+    --bs-btn-active-border-color: #173b6b;
+    --bs-btn-disabled-bg: #1f4e8c;
+    --bs-btn-disabled-border-color: #1f4e8c;
+    --bs-btn-focus-shadow-rgb: 31, 78, 140;
 }
 
-body {
-  margin-bottom: 60px;
+.btn-outline-primary {
+    --bs-btn-color: #1f4e8c;
+    --bs-btn-border-color: #1f4e8c;
+    --bs-btn-hover-bg: #1f4e8c;
+    --bs-btn-hover-border-color: #1f4e8c;
+    --bs-btn-active-bg: #1f4e8c;
+    --bs-btn-active-border-color: #1f4e8c;
+    --bs-btn-focus-shadow-rgb: 31, 78, 140;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 2000;
+    padding: .6rem 1rem;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 0 0 6px 6px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    .skip-link:focus {
+        top: 0;
+        color: #fff;
+    }
+
+.radar-ring {
+    fill: none;
+    stroke: #b7c1d1;
+    stroke-width: 1.25;
+}
+
+.radar-axis {
+    stroke: #cfd6e2;
+    stroke-width: 1;
+}
+
+.radar-sweep {
+    transform-origin: 200px 200px;
+    animation: radar-turn 14s linear infinite;
+}
+
+@keyframes radar-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radar-sweep {
+        animation: none;
+    }
 }

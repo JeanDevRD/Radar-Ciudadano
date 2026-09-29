@@ -11,10 +11,10 @@ namespace RadarCiudadano.Core.Domain.Entities
         public int? AreaId { get; set; }
         public Area? Area { get; set; }
 
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
         public Category? Category { get; set; }
 
-        public int IncidentId { get; set; }
+        public int? IncidentId { get; set; }
         public Incident? Incident { get; set; }
 
         public string? ExternalId { get; set; }

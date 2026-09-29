@@ -13,13 +13,13 @@ namespace RadarCiudadano.Core.Application.DTOs.Report
         public required int InstitutionId { get; set; }
         public InstitutionDto? Institution { get; set; }
 
-        public int AreaId { get; set; }
+        public int? AreaId { get; set; }
         public AreaDto? Area { get; set; }
 
-        public int CategoryId { get; set; }
+        public int? CategoryId { get; set; }
         public CategoryDto? Category { get; set; }
 
-        public int IncidentId { get; set; }
+        public int? IncidentId { get; set; }
         public IncidentDto? Incident { get; set; }
 
         public string? ExternalId { get; set; }
@@ -35,6 +35,18 @@ namespace RadarCiudadano.Core.Application.DTOs.Report
         public required string Status { get; set; }
         public bool IsAnonymous { get; set; }
         public string? ContactEmail { get; set; }
+
+        public string? AssignedUserId { get; set; }
+        public DateTime? FirstResponseDate { get; set; }
+        public DateTime? ClosedDate { get; set; }
+
+        public string? SourceUrl { get; set; }
+        public bool IsDeleted { get; set; }
+
+        public string? AttachmentFileName { get; set; }
+        public string? AttachmentStoredFileName { get; set; }
+        public string? AttachmentContentType { get; set; }
+        public long? AttachmentSizeBytes { get; set; }
 
         public DateTime RegistrationDate { get; set; }
         public DateTime? LastModifiedDate { get; set; }

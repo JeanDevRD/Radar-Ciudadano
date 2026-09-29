@@ -20,6 +20,7 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IReportHistoryService, ReportHistoryService>();
             service.AddScoped<IReportService, ReportService>();
             service.AddScoped<ISourceConfigurationService, SourceConfigurationService>();
+            service.AddScoped<IAuditLogService, AuditLogService>();
 
             #endregion
         }
