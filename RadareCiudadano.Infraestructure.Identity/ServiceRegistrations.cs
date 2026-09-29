@@ -96,6 +96,8 @@ namespace RadareCiudadano.Infraestructure.Identity
 
             #region Services
             services.AddScoped<IAccountServiceForWebApp, AccountServiceForApp>();
+
+            services.AddHttpContextAccessor();
             #endregion
         }
 

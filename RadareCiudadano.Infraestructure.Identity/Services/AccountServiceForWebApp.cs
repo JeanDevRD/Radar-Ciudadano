@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Interfaces;
-using RadarCiudadano.Infraestructure.Identity.Entities;
-using Microsoft.Extensions.Options;
 using RadarCiudadano.Core.Domain.Settings;
+using RadarCiudadano.Infraestructure.Identity.Entities;
+using System.Security.Claims;
 
 namespace RadarCiudadano.Infraestructure.Identity.Services
 {
@@ -11,16 +13,19 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public AccountServiceForApp(
             UserManager<AppUser> userManager,
             SignInManager<AppUser> signInManager,
             IEmailService emailService,
+            IHttpContextAccessor httpContextAccessor,
             IOptions<AppSettings> appSettings)
-            : base(userManager, emailService, appSettings)
+            : base(userManager, emailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<LoginResponseDto> AuthenticateAsync(LoginDto loginDto)
@@ -91,6 +96,12 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
         public async Task SignOutAsync()
         {
             await _signInManager.SignOutAsync();
+        }
+
+        public async Task<UserDto?> GetCurrentUserAsync()
+        {
+            var userId = _httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return string.IsNullOrEmpty(userId) ? null : await GetUserById(userId);
         }
     }
 }

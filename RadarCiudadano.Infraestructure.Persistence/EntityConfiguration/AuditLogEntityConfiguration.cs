@@ -25,7 +25,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .HasMaxLength(50);
 
             builder.Property(a => a.Details)
-                .HasMaxLength(500).HasColumnType("text");
+                .HasMaxLength(500)
+                .HasColumnType("text");
 
             builder.Property(a => a.IpAddress)
                 .HasMaxLength(45);

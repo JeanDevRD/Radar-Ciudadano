@@ -1,0 +1,43 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.User
+@model LoginViewModel
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<h1>Iniciar sesión</h1>
+<p class="auth-lead">Ingresa con tu cuenta institucional.</p>
+
+<partial name="_AuthAlerts" />
+
+<form asp-controller="Login" asp-action="Index" method="post">
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label"></label>
+        <input asp-for="UserName" class="form-control form-control-lg" autocomplete="username" autofocus />
+        <span asp-validation-for="UserName"></span>
+    </div>
+
+    <div class="mb-2">
+        <label asp-for="Password" class="form-label"></label>
+        <div class="input-group input-group-lg">
+            <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
+            <button class="btn btn-outline-secondary btn-sm px-3" type="button"
+                    data-toggle-password="#Password" aria-pressed="false">Mostrar</button>
+        </div>
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <p class="text-end small mb-4">
+        <a class="auth-link" asp-controller="Login" asp-action="ForgotPassword">¿Olvidaste tu contraseña?</a>
+    </p>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100">Entrar</button>
+</form>
+
+<p class="small text-body-secondary mt-4 mb-0">
+    El acceso es solo para personal autorizado de las instituciones.
+</p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

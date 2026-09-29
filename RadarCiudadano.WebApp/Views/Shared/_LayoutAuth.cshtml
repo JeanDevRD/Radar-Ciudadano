@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Radar Ciudadano</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <div class="row g-0 mx-0 min-vh-100">
+        <aside class="col-lg-5 auth-aside d-none d-lg-flex flex-column justify-content-between">
+            <a class="auth-brand" asp-controller="Home" asp-action="Index">
+                <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M16 16 L16 2 A14 14 0 0 1 28 9 Z" fill="currentColor" opacity=".3" />
+                    <circle cx="21" cy="11" r="2.2" fill="#e0707b" />
+                </svg>
+                <span>Radar Ciudadano</span>
+            </a>
+
+            <div class="auth-aside-text">
+                <h2 class="display-6 fw-bold mb-3">Consola de gestión institucional</h2>
+                <p class="mb-0">Aquí se reciben, clasifican y responden los reportes de la ciudadanía.</p>
+            </div>
+
+            <p class="auth-aside-note small mb-0">
+                ¿Eres ciudadano? No necesitas cuenta.
+                <a asp-controller="Home" asp-action="Index">Reporta o consulta tu caso desde el inicio</a>.
+            </p>
+
+            <svg class="auth-radar" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="authSweep" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#7fa6dc" stop-opacity="0" />
+                        <stop offset="1" stop-color="#7fa6dc" stop-opacity=".28" />
+                    </linearGradient>
+                </defs>
+                <circle class="radar-ring" cx="200" cy="200" r="62" />
+                <circle class="radar-ring" cx="200" cy="200" r="118" />
+                <circle class="radar-ring" cx="200" cy="200" r="174" />
+                <line class="radar-axis" x1="200" y1="20" x2="200" y2="380" />
+                <line class="radar-axis" x1="20" y1="200" x2="380" y2="200" />
+                <g class="radar-sweep">
+                    <path d="M200 200 L200 26 A174 174 0 0 1 350 113 Z" fill="url(#authSweep)" />
+                </g>
+                <circle cx="272" cy="128" r="5.5" fill="#e0707b" />
+                <circle cx="132" cy="150" r="5" fill="#7fa6dc" />
+                <circle cx="240" cy="272" r="5" fill="#7fa6dc" />
+            </svg>
+        </aside>
+
+        <div class="col-lg-7 d-flex flex-column">
+            <div class="auth-mobile-brand d-lg-none">
+                <a class="auth-mobile-link" asp-controller="Home" asp-action="Index">Radar Ciudadano</a>
+            </div>
+
+            <main id="contenido" class="flex-grow-1 d-flex align-items-center justify-content-center px-4 py-5">
+                <div class="auth-panel w-100">
+                    @RenderBody()
+                </div>
+            </main>
+
+            <footer class="small text-body-secondary px-4 pb-4 text-center text-lg-start">
+                &copy; @DateTime.Now.Year Radar Ciudadano
+            </footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var input = document.querySelector(btn.getAttribute('data-toggle-password'));
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.textContent = show ? 'Ocultar' : 'Mostrar';
+                btn.setAttribute('aria-pressed', show);
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

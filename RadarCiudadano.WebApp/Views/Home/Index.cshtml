@@ -1,8 +1,191 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <svg class="hero-radar" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <linearGradient id="heroSweep" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#1f4e8c" stop-opacity="0" />
+                <stop offset="1" stop-color="#1f4e8c" stop-opacity=".22" />
+            </linearGradient>
+        </defs>
+        <circle class="radar-ring" cx="200" cy="200" r="62" />
+        <circle class="radar-ring" cx="200" cy="200" r="118" />
+        <circle class="radar-ring" cx="200" cy="200" r="174" />
+        <line class="radar-axis" x1="200" y1="20" x2="200" y2="380" />
+        <line class="radar-axis" x1="20" y1="200" x2="380" y2="200" />
+        <g class="radar-sweep">
+            <path d="M200 200 L200 26 A174 174 0 0 1 350 113 Z" fill="url(#heroSweep)" />
+        </g>
+        <circle cx="272" cy="128" r="5.5" fill="#a93440" />
+        <circle cx="132" cy="150" r="5" fill="#1f4e8c" />
+        <circle cx="240" cy="272" r="5" fill="#1f4e8c" />
+    </svg>
+
+    <div class="container hero-inner">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h1 class="mb-3">Si un servicio público te falló, cuéntanoslo</h1>
+                <p class="lead text-body-secondary hero-lead mb-4">
+                    Tu reporte llega a la institución responsable y recibe un código para que veas cómo avanza.
+                    No necesitas crear una cuenta.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-lg" asp-controller="Public" asp-action="Report">Reportar un problema</a>
+                    <a class="btn btn-outline-primary btn-lg bg-white" asp-controller="Public" asp-action="Track">Consultar mi caso</a>
+                </div>
+                <p class="small text-body-secondary mt-3 mb-0">Puedes enviar tu reporte de forma anónima.</p>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="trace" role="group" aria-label="Ejemplo de seguimiento de un caso">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <p class="trace-label mb-0">Código de seguimiento</p>
+                            <p class="trace-code mb-0">RC-2026-000123</p>
+                        </div>
+                        <span class="badge trace-badge">Ejemplo</span>
+                    </div>
+
+                    <ol class="trace-steps">
+                        <li class="is-done">
+                            <span class="trace-dot"></span>
+                            <div>
+                                <strong>Recibido</strong>
+                                <span class="trace-desc">Registramos tu reporte.</span>
+                            </div>
+                        </li>
+                        <li class="is-done">
+                            <span class="trace-dot"></span>
+                            <div>
+                                <strong>En revisión</strong>
+                                <span class="trace-desc">Un gestor de la institución lo está revisando.</span>
+                            </div>
+                        </li>
+                        <li class="is-current">
+                            <span class="trace-dot"></span>
+                            <div>
+                                <strong>Asignado</strong>
+                                <span class="trace-desc">El área responsable ya se encarga de tu caso.</span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="trace-dot"></span>
+                            <div>
+                                <strong>Resuelto</strong>
+                                <span class="trace-desc">Verás aquí la respuesta oficial.</span>
+                            </div>
+                        </li>
+                    </ol>
+
+                    <p class="trace-note small mb-0">
+                        Solo verás el estado y las respuestas oficiales, nunca datos personales.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container py-lg-3">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <h2 class="fw-bold mb-2">Qué puedes reportar</h2>
+                <p class="text-body-secondary mb-3">Cualquier situación en la que un servicio público no funcionó como debía.</p>
+                <a class="link-primary fw-semibold" asp-controller="Public" asp-action="Report">Empezar mi reporte</a>
+            </div>
+            <div class="col-lg-8">
+                <ul class="topics list-unstyled mb-0">
+                    <li>
+                        <h3 class="h6 fw-semibold mb-1">Un trámite que no avanza</h3>
+                        <p class="text-body-secondary mb-0">Llevas semanas esperando y nadie te da una razón.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 fw-semibold mb-1">Un servicio que falla</h3>
+                        <p class="text-body-secondary mb-0">Una plataforma caída o una oficina cerrada sin aviso.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 fw-semibold mb-1">Un mal trato</h3>
+                        <p class="text-body-secondary mb-0">Cómo te atendieron en una ventanilla, por teléfono o en línea.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 fw-semibold mb-1">Información confusa</h3>
+                        <p class="text-body-secondary mb-0">Nadie supo explicarte qué requisito te faltaba.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-paper py-5">
+    <div class="container py-lg-3">
+        <h2 class="fw-bold mb-2">Cómo funciona</h2>
+        <p class="text-body-secondary mb-5">Tres pasos, sin trámites ni registro previo.</p>
+
+        <ol class="row g-4 list-unstyled mb-0">
+            <li class="col-md-4">
+                <div class="step border-top border-2 h-100">
+                    <span class="step-n">1</span>
+                    <h3 class="h5 fw-semibold">Cuéntanos qué pasó</h3>
+                    <p class="text-body-secondary mb-0">Elige la institución, describe la situación y, si quieres, adjunta una foto o un documento.</p>
+                </div>
+            </li>
+            <li class="col-md-4">
+                <div class="step border-top border-2 h-100">
+                    <span class="step-n">2</span>
+                    <h3 class="h5 fw-semibold">Guarda tu código</h3>
+                    <p class="text-body-secondary mb-0">Al enviar, te damos un código de seguimiento. Si dejas tu correo, también te lo enviamos ahí.</p>
+                </div>
+            </li>
+            <li class="col-md-4">
+                <div class="step border-top border-2 h-100">
+                    <span class="step-n">3</span>
+                    <h3 class="h5 fw-semibold">Sigue la respuesta</h3>
+                    <p class="text-body-secondary mb-0">Con tu código puedes ver en qué etapa está tu caso y leer las respuestas de la institución.</p>
+                </div>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container py-lg-3">
+        <div class="row">
+            <div class="col-lg-9">
+                <div class="privacy-note border-start border-4 p-4">
+                    <h2 class="h4 fw-bold mb-2">Sobre tu privacidad</h2>
+                    <p class="mb-0">
+                        Tu correo es opcional. Si envías el reporte de forma anónima, la institución no lo verá:
+                        lo usamos solo para avisarte de los avances.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="track-band py-5 text-white" aria-labelledby="consultaTitulo">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-md-6">
+                <h2 id="consultaTitulo" class="h3 fw-bold mb-1">¿Ya enviaste un reporte?</h2>
+                <p class="track-text mb-0">Escribe tu código de seguimiento para ver en qué etapa va.</p>
+            </div>
+            <div class="col-md-6">
+                <form asp-controller="Public" asp-action="Track" method="post">
+                    <label for="trackingCode" class="form-label track-text">Código de seguimiento</label>
+                    <div class="input-group input-group-lg">
+                        <input id="trackingCode" name="TrackingCode" type="text" maxlength="50"
+                               class="form-control text-uppercase" autocomplete="off"
+                               placeholder="Ejemplo: RC-2026-000123" required />
+                        <button class="btn btn-light fw-semibold" type="submit">Consultar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

@@ -5,8 +5,10 @@ using System.Text;
 
 namespace RadarCiudadano.Core.Application.Interfaces
 {
-    public interface IAccountServiceForWebApp
+    public interface IAccountServiceForWebApp : IBaseAccountService
     {
         Task<LoginResponseDto> AuthenticateAsync(LoginDto loginDto);
+        Task<UserDto?> GetCurrentUserAsync();
+        Task SignOutAsync();
     }
 }
