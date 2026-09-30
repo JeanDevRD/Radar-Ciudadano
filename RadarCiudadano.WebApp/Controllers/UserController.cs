@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Interfaces;
+using RadarCiudadano.Core.Application.Services;
 using RadarCiudadano.Core.Application.ViewModels.User;
 using RadarCiudadano.WebApp.Helpers;
 
@@ -12,11 +14,13 @@ namespace RadarCiudadano.WebApp.Controllers
     {
         IMapper _mapper;
         IAccountServiceForWebApp _accountService;
+        IInstitutionService _institutionService;
 
-        public UserController(IMapper mapper, IAccountServiceForWebApp accountService)
+        public UserController(IMapper mapper, IAccountServiceForWebApp accountService, IInstitutionService institutionService)
         {
             _mapper = mapper;
             _accountService = accountService;
+            _institutionService = institutionService;
         }
 
         [HttpGet]
@@ -31,7 +35,7 @@ namespace RadarCiudadano.WebApp.Controllers
 
             var pageResult = await _accountService.GetUsersFiltered(_mapper.Map<UserFilterDto>(filter), page, pageSize);
 
-            return View(filter);
+            return View(pageResult);
         }
 
         
@@ -40,6 +44,7 @@ namespace RadarCiudadano.WebApp.Controllers
         public async Task<IActionResult> Create()
         {
             var userDto = new SaveUserDto();
+            await LoadInstitutionsAsync(onlyActive: true);
             return View(userDto);
 
         }
@@ -52,6 +57,7 @@ namespace RadarCiudadano.WebApp.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Invalid user data.";
+                await LoadInstitutionsAsync(onlyActive: true);
                 return View(saveVM);
             }
 
@@ -65,12 +71,14 @@ namespace RadarCiudadano.WebApp.Controllers
                 if (!validExtensions.Contains(extension))
                 {
                     ModelState.AddModelError(nameof(saveVM.PhotoFile), "Solo se permiten imágenes JPG o PNG.");
+                    await LoadInstitutionsAsync(onlyActive: true);
                     return View(saveVM);
                 }
 
                 if (saveVM.PhotoFile.Length > 1_048_576)
                 {
                     ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    await LoadInstitutionsAsync(onlyActive: true);
                     return View(saveVM);
                 }
 
@@ -87,6 +95,7 @@ namespace RadarCiudadano.WebApp.Controllers
             if (result.HasError)
             {
                 TempData["ErrorMessage"] = string.Join(", ", result.ErrorMessage!);
+                await LoadInstitutionsAsync(onlyActive: true);
                 return View(saveVM);
             }
 
@@ -196,8 +205,17 @@ namespace RadarCiudadano.WebApp.Controllers
 
         }
 
-        
-        
-            
+
+        private async Task LoadInstitutionsAsync(bool onlyActive)
+        {
+            var institutions = await _institutionService.GetAllListDto();
+
+            ViewData["Institutions"] = institutions
+                .Where(i => !onlyActive || i.IsActive)
+                .OrderBy(i => i.Name)
+                .Select(i => new SelectListItem(i.Name, i.Id.ToString()))
+                .ToList();
+        }
+
     }
 }
