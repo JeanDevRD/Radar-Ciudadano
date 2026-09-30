@@ -38,6 +38,7 @@ namespace RadarCiudadano.Infraestructure.Persistence
             services.AddScoped<IReportHistoryRepository, ReportHistoryRepository>();
             services.AddScoped<IReportRepository, ReportRepository>();
             services.AddScoped<ISourceConfigurationRepository, SourceConfigurationRepository>();
+            services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
             #endregion
 

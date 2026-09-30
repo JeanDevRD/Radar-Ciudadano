@@ -7,7 +7,9 @@ namespace RadarCiudadano.Core.Application.Mappings.ViewModels.UserMappers
     {
         public SaveUserVMMappingProfile()
         {
-            CreateMap<SaveUserDto, SaveUserViewModel>();
+            CreateMap<SaveUserDto, SaveUserViewModel>()
+                .ForMember(dest => dest.PhotoFile, opt => opt.Ignore())
+                .ReverseMap();
         }
     }
 }
