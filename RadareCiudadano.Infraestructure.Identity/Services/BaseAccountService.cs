@@ -380,12 +380,12 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
 
             if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
             {
-                var term = filter.SearchTerm.Trim();
+                var pattern = $"%{filter.SearchTerm.Trim()}%";
                 query = query.Where(u =>
-                    u.Name.Contains(term) ||
-                    u.LastName.Contains(term) ||
-                    (u.Email != null && u.Email.Contains(term)) ||
-                    (u.UserName != null && u.UserName.Contains(term)));
+                    EF.Functions.ILike(u.Name, pattern) ||
+                    EF.Functions.ILike(u.LastName, pattern) ||
+                    (u.Email != null && EF.Functions.ILike(u.Email, pattern)) ||
+                    (u.UserName != null && EF.Functions.ILike(u.UserName, pattern)));
             }
 
             if (filter.Status.HasValue)

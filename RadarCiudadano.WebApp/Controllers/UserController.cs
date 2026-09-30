@@ -6,6 +6,7 @@ using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
 using RadarCiudadano.Core.Application.ViewModels.User;
+using RadarCiudadano.Core.Domain.Common; 
 using RadarCiudadano.WebApp.Helpers;
 
 namespace RadarCiudadano.WebApp.Controllers
@@ -27,29 +28,64 @@ namespace RadarCiudadano.WebApp.Controllers
         [Authorize(Roles = "Administrator,Map")]
         public async Task<IActionResult> Index(UserFilterViewModel filter, int page = 1, int pageSize = 20)
         {
-            if(ModelState.IsValid == false)
+            page = Math.Max(page, 1);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            if (ModelState.IsValid == false)
             {
                 TempData["ErrorMessage"] = "Invalid filter parameters.";
-                return View(filter);
+                return View(new UserIndexViewModel
+                {
+                    Filter = filter,
+                    Users = new PageResult<UserViewModel>
+                    {
+                        Items = [],
+                        TotalCount = 0,
+                        Page = 1,
+                        PageSize = pageSize
+                    }
+                });
+            }
+
+            if (User.IsInRole("Administrator"))
+            {
+                var currentUser = await _accountService.GetCurrentUserAsync();
+
+                if (currentUser?.InstitucionId == null)
+                {
+                    return Forbid();
+                }
+
+                filter.InstitucionId = currentUser.InstitucionId;
             }
 
             var pageResult = await _accountService.GetUsersFiltered(_mapper.Map<UserFilterDto>(filter), page, pageSize);
 
-            return View(pageResult);
+            return View(new UserIndexViewModel
+            {
+                Filter = filter,
+                Users = new PageResult<UserViewModel>
+                {
+                    Items = _mapper.Map<List<UserViewModel>>(pageResult.Items),
+                    TotalCount = pageResult.TotalCount,
+                    Page = pageResult.Page,
+                    PageSize = pageResult.PageSize
+                }
+            });
         }
 
-        
+
         [HttpGet]
         [Authorize(Roles = "Administrator,Map")]
         public async Task<IActionResult> Create()
         {
-            var userDto = new SaveUserDto();
+            var userVM = new SaveUserViewModel();
             await LoadInstitutionsAsync(onlyActive: true);
-            return View(userDto);
+            return View(userVM);
 
         }
 
-        
+
         [HttpPost]
         [Authorize(Roles = "Administrator,Map")]
         public async Task<IActionResult> Create(SaveUserViewModel saveVM)
@@ -86,7 +122,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 var photoPath = UploadFile.Uploader(saveVM.PhotoFile, tempId, "Users");
                 saveDto.PhotoUrl = photoPath;
 
-                
+
             }
 
             var origin = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
@@ -118,6 +154,9 @@ namespace RadarCiudadano.WebApp.Controllers
                 return RedirectToAction("Index");
             }
             var saveUserViewModel = _mapper.Map<SaveUserViewModel>(userDto);
+
+            await LoadInstitutionsAsync(onlyActive: true);
+
             return View(saveUserViewModel);
         }
 
@@ -128,6 +167,7 @@ namespace RadarCiudadano.WebApp.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] = "Datos de usuario inválidos.";
+                await LoadInstitutionsAsync(onlyActive: true); 
                 return View(saveVM);
             }
 
@@ -141,6 +181,10 @@ namespace RadarCiudadano.WebApp.Controllers
 
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
 
+            saveDto.Id = id;
+
+            saveDto.PhotoUrl = userDto.PhotoUrl;
+
             if (saveVM.PhotoFile != null)
             {
                 var extension = Path.GetExtension(saveVM.PhotoFile.FileName).ToLowerInvariant();
@@ -149,17 +193,19 @@ namespace RadarCiudadano.WebApp.Controllers
                 if (!validExtensions.Contains(extension))
                 {
                     ModelState.AddModelError(nameof(saveVM.PhotoFile), "Solo se permiten imágenes JPG o PNG.");
+                    await LoadInstitutionsAsync(onlyActive: true); 
                     return View(saveVM);
                 }
 
                 if (saveVM.PhotoFile.Length > 1_048_576)
                 {
                     ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    await LoadInstitutionsAsync(onlyActive: true); 
                     return View(saveVM);
                 }
 
                 var Id = saveDto.Id ?? Guid.NewGuid().ToString();
-                var photoPath = UploadFile.Uploader(saveVM.PhotoFile, Id, "Users",true,saveDto.PhotoUrl);
+                var photoPath = UploadFile.Uploader(saveVM.PhotoFile, Id, "Users", true, saveDto.PhotoUrl);
                 saveDto.PhotoUrl = photoPath;
 
             }
@@ -171,7 +217,7 @@ namespace RadarCiudadano.WebApp.Controllers
             if (result.HasError)
             {
                 TempData["ErrorMessage"] = string.Join(", ", result.Errors!);
-
+                await LoadInstitutionsAsync(onlyActive: true); 
                 return View(saveVM);
             }
 
@@ -181,10 +227,10 @@ namespace RadarCiudadano.WebApp.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrator,Map")]
-        public async Task<IActionResult> ToggleStatus(string id) 
-        { 
-            
-            var userDto = _accountService.GetUserById(id);
+        public async Task<IActionResult> ToggleStatus(string id)
+        {
+
+            var userDto = await _accountService.GetUserById(id);
 
             if (userDto == null)
             {
