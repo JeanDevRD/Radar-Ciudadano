@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using RadarCiudadano.Core.Application.DTOs.Email;
 using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Interfaces;
+using RadarCiudadano.Core.Domain.Common;
 using RadarCiudadano.Core.Domain.Enums;
 using RadarCiudadano.Core.Domain.Settings;
 using RadarCiudadano.Infraestructure.Identity.Entities;
@@ -373,6 +374,60 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             return response;
         }
 
+        public virtual async Task<PageResult<UserDto>> GetUsersFiltered(UserFilterDto filter, int page, int pageSize)
+        {
+            var query = _userManager.Users.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.Trim();
+                query = query.Where(u =>
+                    u.Name.Contains(term) ||
+                    u.LastName.Contains(term) ||
+                    (u.Email != null && u.Email.Contains(term)) ||
+                    (u.UserName != null && u.UserName.Contains(term)));
+            }
+
+            if (filter.Status.HasValue)
+            {
+                query = query.Where(u => u.Status == filter.Status.Value);
+            }
+
+            if (filter.InstitucionId.HasValue)
+            {
+                query = query.Where(u => u.InstitucionId == filter.InstitucionId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Role))
+            {
+                var usersInRole = await _userManager.GetUsersInRoleAsync(filter.Role);
+                var idsInRole = usersInRole.Select(u => u.Id).ToList();
+                query = query.Where(u => idsInRole.Contains(u.Id));
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var users = await query
+                .OrderBy(u => u.Name)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var items = new List<UserDto>();
+            foreach (var user in users)
+            {
+                items.Add(await MapToDto(user));
+            }
+
+            return new PageResult<UserDto>
+            {
+                Items = items,
+                TotalCount = totalCount,
+                Page = page,
+                PageSize = pageSize
+            };
+        }
+
         public virtual async Task<UserDto?> GetUserByEmail(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -443,16 +498,24 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             return $"Ocurrió un error al confirmar el correo {user.Email}.";
         }
 
-        public virtual async Task<UserDto?> SetActivated(UserDto dto)
+        public virtual async Task<UserDto?> SetActivated(string id)
         {
-            var user = await _userManager.FindByIdAsync(dto.Id!);
+            var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null) return null;
 
             // Este SÍ es el lugar correcto para tocar Status: es literalmente
             // el interruptor de activar/desactivar del administrador.
-            user.Status = dto.Status;
+            if (user.Status)
+            {
+                user.Status = false;
+            }
+            else
+            {
+                user.Status = true;
+            }
 
             var result = await _userManager.UpdateAsync(user);
+
             if (!result.Succeeded) return null;
 
             return await MapToDto(user);

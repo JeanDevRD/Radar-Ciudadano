@@ -1,0 +1,203 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using RadarCiudadano.Core.Application.DTOs.User;
+using RadarCiudadano.Core.Application.Interfaces;
+using RadarCiudadano.Core.Application.ViewModels.User;
+using RadarCiudadano.WebApp.Helpers;
+
+namespace RadarCiudadano.WebApp.Controllers
+{
+    public class UserController : Controller
+    {
+        IMapper _mapper;
+        IAccountServiceForWebApp _accountService;
+
+        public UserController(IMapper mapper, IAccountServiceForWebApp accountService)
+        {
+            _mapper = mapper;
+            _accountService = accountService;
+        }
+
+        [HttpGet]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> Index(UserFilterViewModel filter, int page = 1, int pageSize = 20)
+        {
+            if(ModelState.IsValid == false)
+            {
+                TempData["ErrorMessage"] = "Invalid filter parameters.";
+                return View(filter);
+            }
+
+            var pageResult = await _accountService.GetUsersFiltered(_mapper.Map<UserFilterDto>(filter), page, pageSize);
+
+            return View(filter);
+        }
+
+        
+        [HttpGet]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> Create()
+        {
+            var userDto = new SaveUserDto();
+            return View(userDto);
+
+        }
+
+        
+        [HttpPost]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> Create(SaveUserViewModel saveVM)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Invalid user data.";
+                return View(saveVM);
+            }
+
+            var saveDto = _mapper.Map<SaveUserDto>(saveVM);
+
+            if (saveVM.PhotoFile != null)
+            {
+                var extension = Path.GetExtension(saveVM.PhotoFile.FileName).ToLowerInvariant();
+                var validExtensions = new[] { ".jpg", ".jpeg", ".png" };
+
+                if (!validExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "Solo se permiten imágenes JPG o PNG.");
+                    return View(saveVM);
+                }
+
+                if (saveVM.PhotoFile.Length > 1_048_576)
+                {
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    return View(saveVM);
+                }
+
+                var tempId = Guid.NewGuid().ToString();
+                var photoPath = UploadFile.Uploader(saveVM.PhotoFile, tempId, "Users");
+                saveDto.PhotoUrl = photoPath;
+
+                
+            }
+
+            var origin = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+            var result = await _accountService.RegisterUser(saveDto, origin);
+
+            if (result.HasError)
+            {
+                TempData["ErrorMessage"] = string.Join(", ", result.ErrorMessage!);
+                return View(saveVM);
+            }
+
+
+            TempData["SuccessMessage"] = "Usuario creado exitosamente.";
+            return RedirectToAction("Index");
+        }
+
+
+
+
+        [HttpGet]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> Edit(string id)
+        {
+            var userDto = await _accountService.GetUserById(id);
+            if (userDto == null)
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+            var saveUserViewModel = _mapper.Map<SaveUserViewModel>(userDto);
+            return View(saveUserViewModel);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> Edit(string id, SaveUserViewModel saveVM)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] = "Datos de usuario inválidos.";
+                return View(saveVM);
+            }
+
+            var userDto = await _accountService.GetUserById(id);
+
+            if (userDto == null)
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+
+            var saveDto = _mapper.Map<SaveUserDto>(saveVM);
+
+            if (saveVM.PhotoFile != null)
+            {
+                var extension = Path.GetExtension(saveVM.PhotoFile.FileName).ToLowerInvariant();
+                var validExtensions = new[] { ".jpg", ".jpeg", ".png" };
+
+                if (!validExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "Solo se permiten imágenes JPG o PNG.");
+                    return View(saveVM);
+                }
+
+                if (saveVM.PhotoFile.Length > 1_048_576)
+                {
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    return View(saveVM);
+                }
+
+                var Id = saveDto.Id ?? Guid.NewGuid().ToString();
+                var photoPath = UploadFile.Uploader(saveVM.PhotoFile, Id, "Users",true,saveDto.PhotoUrl);
+                saveDto.PhotoUrl = photoPath;
+
+            }
+
+            var origin = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+
+            var result = await _accountService.EditUser(saveDto, origin);
+
+            if (result.HasError)
+            {
+                TempData["ErrorMessage"] = string.Join(", ", result.Errors!);
+
+                return View(saveVM);
+            }
+
+            TempData["SuccessMessage"] = "Usuario actualizado exitosamente.";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Administrator,Map")]
+        public async Task<IActionResult> ToggleStatus(string id) 
+        { 
+            
+            var userDto = _accountService.GetUserById(id);
+
+            if (userDto == null)
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+
+            var updatedUserDto = await _accountService.SetActivated(id);
+
+            if (updatedUserDto == null)
+            {
+                TempData["ErrorMessage"] = "Error al cambiar el estado del usuario.";
+                return RedirectToAction("Index");
+            }
+
+            TempData["SuccessMessage"] = updatedUserDto.Status ? "Usuario activado exitosamente." : "Usuario desactivado exitosamente.";
+            return RedirectToAction("Index");
+
+        }
+
+        
+        
+            
+    }
+}

@@ -93,6 +93,7 @@ namespace RadarCiudadano.WebApp.Controllers
         }
 
         [Authorize]
+        [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await _accountService.SignOutAsync();

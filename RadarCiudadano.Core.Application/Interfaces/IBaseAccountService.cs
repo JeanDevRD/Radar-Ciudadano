@@ -1,4 +1,5 @@
 ﻿using RadarCiudadano.Core.Application.DTOs.User;
+using RadarCiudadano.Core.Domain.Common;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -17,7 +18,9 @@ namespace RadarCiudadano.Core.Application.Interfaces
         Task<UserDto?> GetUserByUserName(string userName);
         Task<List<UserDto>> GetAllUser();
         Task<string> ConfirmAccountAsync(string userId, string token);
-        Task<UserDto?> SetActivated(UserDto dto);
+        Task<UserDto?> SetActivated(string id);
         Task<List<UserDto>> GetAllUsersByRole(string role);
+        Task<PageResult<UserDto>> GetUsersFiltered(UserFilterDto filter, int page, int pageSize);
     }
 }
+
