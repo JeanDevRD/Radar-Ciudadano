@@ -112,7 +112,7 @@ namespace RadareCiudadano.Infraestructure.Identity
 
             // OJO: la clase se llama "DefaulRoles" (sin la segunda "t") — typo
             // ya existente en el repo; se deja igual para que compile.
-            await DefaulRoles.SeedAsync(roleManager);
+            await DefaultRoles.SeedAsync(roleManager);
             await DefaultUsers.SeedAsync(userManager);
         }
     }

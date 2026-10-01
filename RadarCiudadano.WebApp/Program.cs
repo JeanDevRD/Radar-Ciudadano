@@ -13,7 +13,12 @@ builder.Services.AddIdentityLayer(builder.Configuration);
 builder.Services.AddApplicationLayer();
 
 
+
+
 var app = builder.Build();
+
+await app.Services.RunIdentitySeedAsync();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

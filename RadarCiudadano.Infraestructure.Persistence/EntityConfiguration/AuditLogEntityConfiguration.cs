@@ -35,8 +35,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .HasMaxLength(450);
 
 
-            builder.Property(a => a.InstitutionId)
-                .HasMaxLength(450);
+            builder.Property(a => a.InstitutionId);
+                
                 
         }
     }

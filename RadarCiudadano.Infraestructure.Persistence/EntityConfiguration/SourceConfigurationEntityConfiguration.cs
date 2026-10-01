@@ -28,8 +28,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
                 .HasMaxLength(100);
 
             builder.Property(src => src.IsActive)
-                .IsRequired()
-                .HasDefaultValue(true);
+                .IsRequired();
+                
         }
     }
 }

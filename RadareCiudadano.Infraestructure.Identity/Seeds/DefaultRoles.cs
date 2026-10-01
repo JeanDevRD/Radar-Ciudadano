@@ -4,7 +4,7 @@ using System.Data;
 
 namespace RadarCiudadano.Infraestructure.Identity.Seeds
 {
-    public static class DefaulRoles
+    public static class DefaultRoles
     {
         public async static Task SeedAsync(RoleManager<IdentityRole> roleManager)
         {
