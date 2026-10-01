@@ -1,0 +1,128 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using RadarCiudadano.Core.Application.ViewModels.User
+@model SaveUserViewModel
+@{
+    // Campos compartidos por Create y Edit. El <form> lo abre cada vista.
+    var isMap = User.IsInRole("Map");
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    var institutions = ViewData["Institutions"] as IEnumerable<SelectListItem> ?? [];
+
+    string RoleLabel(string role) => role switch
+    {
+        "Map" => "Administrador general",
+        "Administrator" => "Administrador institucional",
+        "Manager" => "Gestor institucional",
+        _ => role
+    };
+
+    // Módulo 7: el MAP crea Administradores institucionales y el
+    // Administrador institucional crea Gestores.
+    var roles = new List<SelectListItem>
+    {
+        isMap ? new SelectListItem("Administrador institucional", "Administrator")
+              : new SelectListItem("Gestor institucional", "Manager")
+    };
+
+    // Al editar, el rol actual siempre debe aparecer aunque quien edita no pueda crearlo.
+    if (!string.IsNullOrEmpty(Model.Role) && roles.All(r => r.Value != Model.Role))
+    {
+        roles.Add(new SelectListItem(RoleLabel(Model.Role), Model.Role));
+    }
+
+    var initials = $"{(string.IsNullOrEmpty(Model.Name) ? "" : Model.Name[..1])}{(string.IsNullOrEmpty(Model.LastName) ? "" : Model.LastName[..1])}".ToUpperInvariant();
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="console-card console-card-body photo-panel">
+            <div class="avatar avatar-xl" data-photo-preview>
+                @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                {
+                    <img src="@Url.Content("~/" + Model.PhotoUrl)" alt="Foto actual del usuario" />
+                }
+                else if (initials.Length > 0)
+                {
+                    @initials
+                }
+                else
+                {
+                    <svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-camera" /></svg>
+                }
+            </div>
+
+            <label asp-for="PhotoFile" class="form-label d-block"></label>
+            <input asp-for="PhotoFile" type="file" class="form-control" accept=".jpg,.jpeg,.png" data-photo-input />
+            <span class="field-validation-error" data-photo-error></span>
+            <span asp-validation-for="PhotoFile"></span>
+            <p class="small text-body-secondary mt-2 mb-0">JPG o PNG, máximo 1 MB. Es opcional.</p>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="console-card">
+            <div class="console-card-header">Datos del usuario</div>
+            <div class="console-card-body">
+                @if (isEdit)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+                        <span asp-validation-for="Name"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="LastName"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UserName" class="form-label"></label>
+                        <input asp-for="UserName" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="UserName"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" type="tel" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="Phone"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Role" class="form-label"></label>
+                        <select asp-for="Role" asp-items="roles" class="form-select" data-role-select>
+                            <option value="">Selecciona un rol</option>
+                        </select>
+                        <span asp-validation-for="Role"></span>
+                    </div>
+
+                    @if (isMap)
+                    {
+                        <div class="col-md-6" data-institution-group>
+                            <label asp-for="InstitucionId" class="form-label">Institución</label>
+                            <select asp-for="InstitucionId" asp-items="institutions" class="form-select">
+                                <option value="">Selecciona una institución</option>
+                            </select>
+                            <span asp-validation-for="InstitucionId"></span>
+                        </div>
+                    }
+                </div>
+
+                @if (!isEdit)
+                {
+                    <p class="small text-body-secondary d-flex align-items-start gap-2 mt-4 mb-0">
+                        <svg class="icon mt-1" width="16" height="16" aria-hidden="true"><use href="#i-mail" /></svg>
+                        <span>No se define contraseña aquí. El usuario recibe un correo con un enlace, válido por 12 horas, para crearla y activar su cuenta.</span>
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -11,5 +11,8 @@
 
 <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-primary btn-lg" asp-controller="Login" asp-action="Index">Ir a mi panel</a>
-    <a class="btn btn-outline-primary btn-lg" asp-controller="Login" asp-action="Logout">Cerrar sesión</a>
+
+    <form asp-controller="Login" asp-action="Logout" method="post">
+        <button type="submit" class="btn btn-outline-primary btn-lg">Cerrar sesión</button>
+    </form>
 </div>

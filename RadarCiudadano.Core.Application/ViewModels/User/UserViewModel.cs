@@ -50,5 +50,8 @@ namespace RadarCiudadano.Core.Application.ViewModels.User
         public string Role { get; set; } = string.Empty;
 
         public int? InstitucionId { get; set; }
+
+        public bool Status { get; set; }
+        public bool IsVerified { get; set; }
     }
 }

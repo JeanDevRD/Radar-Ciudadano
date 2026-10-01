@@ -1,0 +1,63 @@
+﻿@model (int Page, int TotalPages)
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // Conserva los filtros de la URL actual y solo cambia "page".
+    Dictionary<string, string> RouteFor(int page)
+    {
+        var data = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "page", StringComparison.OrdinalIgnoreCase)
+                        && !string.IsNullOrEmpty(q.Value.ToString()))
+            .ToDictionary(q => q.Key, q => q.Value.ToString());
+        data["page"] = page.ToString();
+        return data;
+    }
+
+    // Primera, última y las 2 de cada lado de la actual; 0 = puntos suspensivos.
+    var pages = new List<int>();
+    for (var n = 1; n <= Model.TotalPages; n++)
+    {
+        if (n == 1 || n == Model.TotalPages || Math.Abs(n - Model.Page) <= 2)
+        {
+            pages.Add(n);
+        }
+        else if (pages[^1] != 0)
+        {
+            pages.Add(0);
+        }
+    }
+}
+
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Paginación">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controller" asp-action="@action"
+                   asp-all-route-data="RouteFor(Model.Page - 1)">Anterior</a>
+            </li>
+
+            @foreach (var p in pages)
+            {
+                if (p == 0)
+                {
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                }
+                else
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-controller="@controller" asp-action="@action"
+                           asp-all-route-data="RouteFor(p)"
+                           aria-current="@(p == Model.Page ? "page" : null)">@p</a>
+                    </li>
+                }
+            }
+
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controller" asp-action="@action"
+                   asp-all-route-data="RouteFor(Model.Page + 1)">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}
