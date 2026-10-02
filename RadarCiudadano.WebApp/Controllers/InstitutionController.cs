@@ -1,13 +1,10 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Org.BouncyCastle.Ocsp;
 using RadarCiudadano.Core.Application.DTOs.Institution;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.ViewModels.Institution;
 using RadarCiudadano.WebApp.Helpers;
-using System.Security.Cryptography.X509Certificates;
 
 namespace RadarCiudadano.WebApp.Controllers
 {
@@ -15,12 +12,10 @@ namespace RadarCiudadano.WebApp.Controllers
     {
         private readonly IMapper _mapper;
         private readonly IInstitutionService _institutionService;
-        private readonly IAccountServiceForWebApp _accountService;
-        public InstitutionController(IMapper mapper, IInstitutionService institutionService, IAccountServiceForWebApp accountService)
+        public InstitutionController(IMapper mapper, IInstitutionService institutionService)
         {
             _mapper = mapper;
             _institutionService = institutionService;
-            _accountService = accountService;
         }
 
         [HttpGet]
@@ -49,7 +44,7 @@ namespace RadarCiudadano.WebApp.Controllers
             var model = new InstitutionViewModel
             {
                 IsActive = true,
-                RegistrationDate = DateTime.Now
+                RegistrationDate = DateTime.UtcNow
             };
             return View(model);
         }
@@ -93,7 +88,24 @@ namespace RadarCiudadano.WebApp.Controllers
 
             }
 
+            var institutions = await _institutionService.GetAllListDto();
+
+            if (institutions.Any(i => i.Name.Equals(institutionDto.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                TempData["ErrorMessage"] = "Ya existe una institución con el mismo nombre.";
+                UploadFile.Delete(tempId, "Institutions");
+                return View(model);
+            }
+
             var result = await _institutionService.SaveDtoAsync(institutionDto);
+
+            if (result == null)
+            {
+                TempData["ErrorMessage"] = "Ha ocurrido un error al crear la institución.";
+                UploadFile.Delete(tempId, "Institutions");
+                return View(model);
+
+            }
 
             if (model.LogoFile != null)
             {
@@ -112,15 +124,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 }
             }
 
-            if (result == null)
-            {
-                TempData["ErrorMessage"] = "An error occurred while saving the institution.";
-                UploadFile.Delete(tempId, "Institutions");
-                return View(model);
-
-            }
-
-            TempData["SuccessMessage"] = "Institution creada exitosamente.";
+            TempData["SuccessMessage"] = "Institución creada exitosamente.";
 
 
             return RedirectToAction(nameof(Index));
@@ -138,7 +142,9 @@ namespace RadarCiudadano.WebApp.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(model);
+            var modelVM = _mapper.Map<InstitutionViewModel>(model);
+
+            return View(modelVM);
         }
 
         [HttpPost]
@@ -151,8 +157,6 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(model);
             }
 
-            
-
             var modelDto = await _institutionService.GetDtoById(id);
 
             if (modelDto == null)
@@ -160,6 +164,25 @@ namespace RadarCiudadano.WebApp.Controllers
                 TempData["ErrorMessage"] = "La institución no existe.";
                 return RedirectToAction(nameof(Index));
             }
+
+            var institutions = await _institutionService.GetAllListDto();
+
+            if (institutions.Any(i => i.Id != id && i.Name.Equals(model.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                model.LogoUrl = modelDto.LogoUrl;
+                TempData["ErrorMessage"] = "Ya existe una institución con el mismo nombre.";
+                return View(model);
+            }
+
+            modelDto = new InstitutionDto
+            {
+                Id = modelDto.Id,
+                Name = model.Name,
+                Acronym = model.Acronym,
+                IsActive = modelDto.IsActive,
+                RegistrationDate = DateTime.UtcNow,
+                LogoUrl = modelDto.LogoUrl
+            };
 
             if (model.LogoFile != null)
             {
@@ -179,7 +202,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 }
 
 
-                var photoPath = UploadFile.Uploader(model.LogoFile, modelDto.Id.ToString(), "Institutions");
+                var photoPath = UploadFile.Uploader(model.LogoFile, modelDto.Id.ToString(), "Institutions", true, modelDto.LogoUrl);
                 modelDto.LogoUrl = photoPath;
 
             }
@@ -188,12 +211,13 @@ namespace RadarCiudadano.WebApp.Controllers
 
             if (result == null)
             {
-                TempData["ErrorMessage"] = "A ocurrido un error al editar la institución.";
-                UploadFile.Delete(modelDto.Id.ToString(), "Institutions");
+                TempData["ErrorMessage"] = "Ha ocurrido un error al editar la institución.";
                 return View(model);
             }
 
-            return View();
+            TempData["SuccessMessage"] = "Institución editada exitosamente.";
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: InstitutionController/ToggleStatus/5
@@ -213,7 +237,7 @@ namespace RadarCiudadano.WebApp.Controllers
 
             if(result == null)
             {
-                TempData["ErrorMessage"] = "A ocurrido un error al cambiar el estado de la institución.";
+                TempData["ErrorMessage"] = "Ha ocurrido un error al cambiar el estado de la institución.";
                 return RedirectToAction(nameof(Index));
             }
 

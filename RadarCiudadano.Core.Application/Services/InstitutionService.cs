@@ -10,7 +10,7 @@ namespace RadarCiudadano.Core.Application.Services
     public class InstitutionService : BaseServices<Institution, InstitutionDto>, IInstitutionService
     {
         private new readonly IInstitutionRepository _repository;
-        private new readonly IMapper _mapper;
+        private readonly IMapper _mapper;
         public InstitutionService(IInstitutionRepository repository, IMapper map) : base(map, repository)
         {
             _repository = repository;
