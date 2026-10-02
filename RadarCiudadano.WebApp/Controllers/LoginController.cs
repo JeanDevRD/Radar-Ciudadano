@@ -74,19 +74,19 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(model);
             }
 
-            
+
 
             if (result.Role == Role.Administrator.ToString())
             {
-                return RedirectToRoute(new { controller = "Admin", action = "Index" });
+                return RedirectToRoute(new { controller = "Dashboard", action = "Institutional" });
             }
             else if (result.Role == Role.Map.ToString())
             {
-                return RedirectToRoute(new { controller = "Map", action = "Index" });
+                return RedirectToRoute(new { controller = "Dashboard", action = "National" });
             }
             else if (result.Role == Role.Manager.ToString())
             {
-                return RedirectToRoute(new { controller = "Institucion", action = "Index" });
+                return RedirectToRoute(new { controller = "Dashboard", action = "Institutional" });
             }
 
             return RedirectToAction("AccessDenied");

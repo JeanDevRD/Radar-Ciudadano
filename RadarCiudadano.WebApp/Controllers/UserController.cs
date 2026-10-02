@@ -99,6 +99,8 @@ namespace RadarCiudadano.WebApp.Controllers
 
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
 
+            var tempId = Guid.NewGuid().ToString();
+
             if (saveVM.PhotoFile != null)
             {
                 var extension = Path.GetExtension(saveVM.PhotoFile.FileName).ToLowerInvariant();
@@ -118,19 +120,37 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(saveVM);
                 }
 
-                var tempId = Guid.NewGuid().ToString();
+                
                 var photoPath = UploadFile.Uploader(saveVM.PhotoFile, tempId, "Users");
                 saveDto.PhotoUrl = photoPath;
-
-
             }
+
+
 
             var origin = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
             var result = await _accountService.RegisterUser(saveDto, origin);
 
+            if (saveVM.PhotoFile != null && !string.IsNullOrEmpty(result.Id))
+            {
+                var tempPath = Path.Combine(Directory.GetCurrentDirectory(), $"wwwroot/Images/Users/{tempId}");
+
+                var finalPath = Path.Combine(Directory.GetCurrentDirectory(), $"wwwroot/Images/Users/{result.Id}");
+
+                if (Directory.Exists(tempPath))
+                {
+                    Directory.Move(tempPath, finalPath);
+
+                    saveDto.Id = result.Id;
+                    saveDto.PhotoUrl = saveDto.PhotoUrl!.Replace(tempId, result.Id!);
+
+                    await _accountService.EditUser(saveDto, origin, isCreated: true);
+                }
+            }
+
             if (result.HasError)
             {
                 TempData["ErrorMessage"] = string.Join(", ", result.ErrorMessage!);
+                UploadFile.Delete(tempId, "Users");
                 await LoadInstitutionsAsync(onlyActive: true);
                 return View(saveVM);
             }
@@ -180,8 +200,6 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
-
-            saveDto.Id = id;
 
             saveDto.PhotoUrl = userDto.PhotoUrl;
 
