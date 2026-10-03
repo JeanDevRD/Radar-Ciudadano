@@ -1,12 +1,9 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RadarCiudadano.Core.Application.DTOs.Category;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.ViewModels.Category;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 
 namespace RadarCiudadano.WebApp.Controllers
 {
@@ -22,58 +19,57 @@ namespace RadarCiudadano.WebApp.Controllers
             _mapper = mapper;
             _categoryService = category;
         }
-        
+
+        private async Task<int?> GetInstitutionIdAsync()
+        {
+            var user = await _accountService.GetCurrentUserAsync();
+            return user?.InstitucionId;
+        }
+
         [HttpGet]
         [Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Index(string serchTerm)
+        public async Task<IActionResult> Index(string? searchTerm)
         {
-
-           var currentUser = await _accountService.GetCurrentUserAsync();
-
-
-            if (!currentUser.InstitucionId.HasValue)
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
             {
                 return Forbid();
             }
 
-            var categories = await _categoryService.GetAllByInstitution(currentUser.InstitucionId, serchTerm);
+            var categories = await _categoryService.GetAllByInstitution(institutionId.Value, searchTerm);
 
-            var categoriesVM = _mapper.Map<CategoryViewModel>(categories);
-            
-            return View(categoriesVM);
+            ViewData["NoActiveCategories"] = !await _categoryService.HasActiveCategories(institutionId.Value);
+
+            return View(_mapper.Map<List<CategoryViewModel>>(categories));
         }
-
-
 
         [HttpGet]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create()
         {
-            var currentUser = await _accountService.GetCurrentUserAsync();
-
-            if (!currentUser.InstitucionId.HasValue)
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
             {
                 return Forbid();
             }
 
-            var category = new CategoryViewModel
+            return View(new CategoryViewModel
             {
                 Id = 0,
-                Name = "",
-                Description = "",
-                InstitutionId = currentUser.InstitucionId ?? 0,
-                IsActive = true,
-            };
-
-            return View(category);
+                InstitutionId = institutionId.Value,
+                IsActive = true
+            });
         }
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create(CategoryViewModel model)
         {
-
-            var currentUser = await _accountService.GetCurrentUserAsync();
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
+            {
+                return Forbid();
+            }
 
             if (!ModelState.IsValid)
             {
@@ -81,62 +77,89 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(model);
             }
 
-            if (!currentUser.InstitucionId.HasValue)
+            // Nunca se confía en el InstitutionId del formulario.
+            model.InstitutionId = institutionId.Value;
+            model.Name = model.Name.Trim();
+
+            var existing = await _categoryService.GetAllByInstitution(institutionId.Value);
+            if (existing.Any(c => c.Name.Equals(model.Name, StringComparison.OrdinalIgnoreCase)))
             {
-                return Forbid();
+                ModelState.AddModelError(nameof(model.Name), "Ya existe una categoría con ese nombre.");
+                return View(model);
             }
 
-            var categoryDto = _mapper.Map<CategoryDto>(model);
+            var result = await _categoryService.SaveDtoAsync(_mapper.Map<CategoryDto>(model));
 
-            var result = await _categoryService.SaveDtoAsync(categoryDto);
-
-            if(result == null)
+            if (result == null)
             {
                 TempData["Error"] = "Ocurrió un error al guardar la categoría.";
                 return View(model);
             }
 
             TempData["Success"] = "Categoría creada exitosamente.";
-
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: CategoryController/Create
         [HttpGet]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int id)
         {
-            try
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
             {
-                var categoryDto = await _categoryService.GetDtoById(id);
-
-                if (categoryDto == null)
-                {
-                    return NotFound();
-                }
-                var categoryViewModel = _mapper.Map<CategoryViewModel>(categoryDto);
-                return View(categoryViewModel);
+                return Forbid();
             }
-            catch
+
+            var categoryDto = await _categoryService.GetDtoById(id);
+
+            // Una categoría de otra institución se trata como inexistente (RN-07).
+            if (categoryDto == null || categoryDto.InstitutionId != institutionId)
             {
-                TempData["Error"] = "Ocurrió un error inesperado al cargar la categoría, por favor, comuníquese con el administrador. b ml";
+                TempData["Error"] = "La categoría no existe.";
                 return RedirectToAction(nameof(Index));
             }
+
+            return View(_mapper.Map<CategoryViewModel>(categoryDto));
         }
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int id, CategoryViewModel model)
         {
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
+            {
+                return Forbid();
+            }
+
             if (!ModelState.IsValid)
             {
                 TempData["Error"] = "Por favor, corrija los errores en el formulario.";
                 return View(model);
             }
 
-            var categoryDto = _mapper.Map<CategoryDto>(model);
+            var current = await _categoryService.GetDtoById(id);
+            if (current == null || current.InstitutionId != institutionId)
+            {
+                TempData["Error"] = "La categoría no existe.";
+                return RedirectToAction(nameof(Index));
+            }
 
-            var result = await _categoryService.UpdateDtoAsync(categoryDto, id);
+            model.Name = model.Name.Trim();
+
+            var existing = await _categoryService.GetAllByInstitution(institutionId.Value);
+            if (existing.Any(c => c.Id != id && c.Name.Equals(model.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                ModelState.AddModelError(nameof(model.Name), "Ya existe una categoría con ese nombre.");
+                return View(model);
+            }
+
+            // Institución y estado no se editan aquí: el estado se cambia con ToggleActive.
+            model.Id = id;
+            model.InstitutionId = institutionId.Value;
+            model.IsActive = current.IsActive;
+
+            var result = await _categoryService.UpdateDtoAsync(_mapper.Map<CategoryDto>(model), id);
 
             if (result == null)
             {
@@ -150,36 +173,25 @@ namespace RadarCiudadano.WebApp.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
-        public async Task<IActionResult>ToggleActive(int id)
+        public async Task<IActionResult> ToggleActive(int id)
         {
-            var categoryDto = await _categoryService.GetDtoById(id);
-
-            if (categoryDto == null)
+            var institutionId = await GetInstitutionIdAsync();
+            if (institutionId is null)
             {
-                TempData["Error"] = "La categoría no existe.";
-                return RedirectToAction(nameof(Index));
+                return Forbid();
             }
 
-            var currentUser = await _accountService.GetCurrentUserAsync();
-
-            if (!currentUser.InstitucionId.HasValue)
-            {
-                TempData["Error"] = "No tiene permisos para realizar esta acción.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            var result = await _categoryService.ToggleActive(id, currentUser.InstitucionId.Value);
+            // El servicio devuelve false si no existe o es de otra institución.
+            var result = await _categoryService.ToggleActive(id, institutionId.Value);
 
             if (!result)
             {
-                TempData["Error"] = "Ocurrió un error al actualizar la categoría.";
+                TempData["Error"] = "No se pudo actualizar la categoría.";
                 return RedirectToAction(nameof(Index));
             }
 
-            TempData["Success"] = "Categoría actualizada exitosamente.";
-
+            TempData["Success"] = "Estado de la categoría actualizado.";
             return RedirectToAction(nameof(Index));
-
         }
     }
 }
