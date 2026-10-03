@@ -5,6 +5,9 @@ namespace RadarCiudadano.Core.Application.Interfaces
 {
     public interface ICategoryService : IBaseServices<Category, CategoryDto>
     {
-        public Task<List<CategoryDto>> GetAllQueryWithInclude();
+        Task<List<CategoryDto>> GetAllQueryWithInclude();
+        Task<List<CategoryDto>> GetAllByInstitution(int? institutionId, string? searchTerm = null);
+        Task<bool> HasActiveCategories(int institutionId);
+        Task<bool> ToggleActive(int categoryId, int institutionId);
     }
 }
