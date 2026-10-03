@@ -56,15 +56,44 @@
 .console-brand-text {
     display: flex;
     flex-direction: column;
+    min-width: 0;
     font-family: var(--font-title);
     font-size: 1.15rem;
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: .02em;
+    overflow-wrap: anywhere;
 }
 
 .console-brand-sub {
     color: #7fa6dc;
+}
+
+/* Logo de la institución (layout institucional) */
+
+.console-brand-logo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 10px;
+}
+
+    .console-brand-logo img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+.console-brand-initials {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #1f4e8c;
 }
 
 .console-nav-title {

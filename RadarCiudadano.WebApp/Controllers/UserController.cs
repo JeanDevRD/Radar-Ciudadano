@@ -6,7 +6,8 @@ using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
 using RadarCiudadano.Core.Application.ViewModels.User;
-using RadarCiudadano.Core.Domain.Common; 
+using RadarCiudadano.Core.Domain.Common;
+using RadarCiudadano.Core.Domain.Enums;
 using RadarCiudadano.WebApp.Helpers;
 
 namespace RadarCiudadano.WebApp.Controllers

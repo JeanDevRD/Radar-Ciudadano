@@ -216,5 +216,51 @@ namespace RadarCiudadano.WebApp.Controllers
             return RedirectToAction("Index");
         }
 
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> ChangePassword()
+        {
+            var user = await _accountService.GetCurrentUserAsync();
+            if (user == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            return View(new ForgotPasswordRequestViewModel { Email = user.Email });
+        }
+
+        [HttpPost, ActionName("ChangePassword")]
+        [Authorize]
+        public async Task<IActionResult> ChangePasswordPost()
+        {
+            var user = await _accountService.GetCurrentUserAsync();
+            if (user == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            var origin = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
+            var result = await _accountService.ForgotPasswordAsync(new ForgotPasswordRequestDto
+            {
+                Email = user.Email,
+                Origin = origin
+            });
+
+            if (result.HasError)
+            {
+                ModelState.AddModelError(string.Empty, string.Join(", ", result.Errors));
+                return View(new ForgotPasswordRequestViewModel { Email = user.Email });
+            }
+
+            TempData["SuccessMessage"] = "Te enviamos un enlace a tu correo para crear una contraseña nueva. Es válido por 12 horas.";
+
+            return RedirectToRoute(new
+            {
+                controller = "Dashboard",
+                action = user.Role == Role.Map.ToString() ? "National" : "Institutional"
+            });
+        }
+
     }
 }

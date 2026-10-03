@@ -1,0 +1,17 @@
+﻿@{
+    Layout = User.IsInRole("Map") ? "_LayoutMap" : "_LayoutInstitutional";
+    ViewData["Title"] = "Dashboard institucional";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard institucional</h1>
+        <p class="console-lead">Indicadores de los reportes de tu institución.</p>
+    </div>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<div class="console-card console-card-body text-body-secondary">
+    Aquí irán los indicadores del Módulo 6.
+</div>

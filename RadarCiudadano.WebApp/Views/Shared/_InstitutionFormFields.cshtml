@@ -1,0 +1,76 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Institution
+@model InstitutionViewModel
+@{
+    // Campos compartidos por Create y Edit. El <form> lo abre cada vista.
+    var isEdit = Model.Id > 0;
+
+    var initialsSource = !string.IsNullOrWhiteSpace(Model.Acronym) ? Model.Acronym : Model.Name;
+    var initials = string.IsNullOrWhiteSpace(initialsSource)
+        ? ""
+        : (initialsSource.Length >= 2 ? initialsSource[..2] : initialsSource).ToUpperInvariant();
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="console-card console-card-body photo-panel">
+            <div class="avatar avatar-xl" data-photo-preview>
+                @if (!string.IsNullOrEmpty(Model.LogoUrl))
+                {
+                    <img src="@Url.Content("~/" + Model.LogoUrl)" alt="Logo actual de la institución" />
+                }
+                else if (initials.Length > 0)
+                {
+                    @initials
+                }
+                else
+                {
+                    <svg class="icon" width="40" height="40" aria-hidden="true"><use href="#i-landmark" /></svg>
+                }
+            </div>
+
+            <label asp-for="LogoFile" class="form-label d-block"></label>
+            <input asp-for="LogoFile" type="file" class="form-control" accept=".jpg,.jpeg,.png" data-photo-input />
+            <span class="field-validation-error" data-photo-error></span>
+            <span asp-validation-for="LogoFile"></span>
+            <p class="small text-body-secondary mt-2 mb-0">JPG o PNG, máximo 1 MB. Es opcional.</p>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="console-card">
+            <div class="console-card-header">Datos de la institución</div>
+            <div class="console-card-body">
+                @if (isEdit)
+                {
+                    <input type="hidden" asp-for="Id" />
+                    @* Se reenvía para no perder el logo actual si el formulario vuelve con errores. *@
+                    <input type="hidden" asp-for="LogoUrl" />
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+                        <span asp-validation-for="Name"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Acronym" class="form-label"></label>
+                        <input asp-for="Acronym" class="form-control" autocomplete="off" />
+                        <span asp-validation-for="Acronym"></span>
+                    </div>
+
+                    @if (!isEdit)
+                    {
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label"></label>
+                            </div>
+                            <p class="small text-body-secondary mt-1 mb-0">Una institución inactiva no recibe reportes nuevos. Puedes cambiarlo después desde el listado.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

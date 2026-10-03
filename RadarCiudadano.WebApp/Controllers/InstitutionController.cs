@@ -60,8 +60,10 @@ namespace RadarCiudadano.WebApp.Controllers
                 TempData["ErrorMessage"] = "Por favor, corrija los errores en el formulario.";
                 return View(model);
             }
-
+                
             var institutionDto = _mapper.Map<InstitutionDto>(model);
+
+            institutionDto.RegistrationDate = DateTime.UtcNow;
 
             var tempId = Guid.NewGuid().ToString();
 
@@ -240,6 +242,8 @@ namespace RadarCiudadano.WebApp.Controllers
                 TempData["ErrorMessage"] = "Ha ocurrido un error al cambiar el estado de la institución.";
                 return RedirectToAction(nameof(Index));
             }
+
+            TempData["SuccessMessage"] = model.IsActive ? "Institución desactivada exitosamente." : "Institución activada exitosamente.";
 
             return RedirectToAction(nameof(Index));
         }

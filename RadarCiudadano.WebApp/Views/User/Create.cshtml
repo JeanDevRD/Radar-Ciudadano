@@ -1,7 +1,7 @@
 ﻿@using RadarCiudadano.Core.Application.ViewModels.User
 @model SaveUserViewModel
 @{
-    Layout = "_LayoutMap";
+   Layout = User.IsInRole("Map") ? "_LayoutMap" : "_LayoutInstitutional";
     ViewData["Title"] = "Nuevo usuario";
 }
 

@@ -13,6 +13,10 @@ namespace RadarCiudadano.WebApp.Controllers
             return View();
         }
 
-
+        [Authorize(Roles = "Administrator,Manager,Map")]
+        public IActionResult Institutional()
+        {
+            return View();
+        }
     }
 }

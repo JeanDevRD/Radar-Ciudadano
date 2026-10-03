@@ -24,9 +24,10 @@
     var menu = new[]
     {
         (Label: "Dashboard nacional",  Controller: "Dashboard",            Action: "National", Icon: "i-dashboard"),
-        (Label: "Instituciones",       Controller: "Institutions",         Action: "Index",    Icon: "i-landmark"),
+        (Label: "Instituciones",       Controller: "Institution",         Action: "Index",    Icon: "i-landmark"),
         (Label: "Usuarios",            Controller: "User",                 Action: "Index",    Icon: "i-users"),
-        (Label: "Fuentes de ingesta",  Controller: "SourceConfigurations", Action: "Index",    Icon: "i-rss")
+        (Label: "Fuentes de ingesta",  Controller: "SourceConfigurations", Action: "Index",    Icon: "i-rss"),
+        (Label: "Cambiar contraseña",  Controller: "Login", Action: "ChangePassword",          Icon: "i-key")
     };
 
     static string FirstLetter(string? text) => string.IsNullOrEmpty(text) ? "" : text[..1].ToUpperInvariant();
