@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
+using RadarCiudadano.Core.Application.Services.SourceType;
 
 namespace RadarCiudadano.Core.Application
 {
@@ -21,6 +22,14 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IReportService, ReportService>();
             service.AddScoped<ISourceConfigurationService, SourceConfigurationService>();
             service.AddScoped<IAuditLogService, AuditLogService>();
+            service.AddSingleton<ISourceTypeDefinition, EmailSourceType>();
+            service.AddSingleton<ISourceTypeDefinition, RssSourceType>();
+            service.AddSingleton<ISourceTypeDefinition, YoutubeSourceType>();
+            service.AddSingleton<ISourceTypeDefinition, FacebookSourceType>();
+            service.AddSingleton<ISourceTypeDefinition, XSourceType>();
+            service.AddSingleton<ISourceTypeCatalog, SourceTypeCatalog>();
+            service.AddScoped<ISourceParametersSerializer, SourceParametersSerializer>();
+            service.AddScoped<ISourceInputValidator, SourceInputValidator>();
 
             #endregion
         }

@@ -1,8 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RadarCiudadano.Core.Application.Interfaces;
+using RadarCiudadano.Core.Application.Services;
 using RadarCiudadano.Core.Domain.Settings;
 using RadarCiudadano.Infrastructure.Shared.Services;
+using RadarCiudadano.Infrastructure.Shared.Services.SourceTesters;
 
 namespace RadarCiudadano.Infrastructure.Shared
 {
@@ -14,12 +16,27 @@ namespace RadarCiudadano.Infrastructure.Shared
             services.Configure<MailSettings>(confi.GetSection("MailSettings"));
             //services.Configure<GeminiSettings>(confi.GetSection("AiSettings"));
             services.Configure<AppSettings>(confi.GetSection("AppSettings"));
-
             #endregion
 
             #region Services
             services.AddScoped<IEmailService, EmailService>();
             //services.AddHttpClient<IAiProviderService, GeminiAiProviderService>();
+
+            // Cifrado de credenciales de las fuentes de ingesta.
+            services.AddSingleton<ISecretProtector, SecretProtector>();
+
+            services.AddHttpClient(ConnectionTesterBase.HttpClientName, client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(15);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("RadarCiudadano/1.0");
+            });
+
+            // Probadores de conexión: uno por tipo de fuente.
+            services.AddTransient<ISourceConnectionTester, ImapConnectionTester>();
+            services.AddTransient<ISourceConnectionTester, RssConnectionTester>();
+            services.AddTransient<ISourceConnectionTester, YouTubeConnectionTester>();
+            services.AddTransient<ISourceConnectionTester, FacebookConnectionTester>();
+            services.AddTransient<ISourceConnectionTester, XConnectionTester>();
             #endregion
         }
     }

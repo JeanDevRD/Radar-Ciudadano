@@ -1,0 +1,48 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Category
+@model CategoryViewModel
+@{
+    // Campos compartidos por Create y Edit. El <form> lo abre cada vista.
+    var isEdit = Model.Id > 0;
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="console-card">
+            <div class="console-card-header">Datos de la categoría</div>
+            <div class="console-card-body">
+                @if (isEdit)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+                        <span asp-validation-for="Name"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" maxlength="500"></textarea>
+                        <span asp-validation-for="Description"></span>
+                        <p class="small text-body-secondary mt-1 mb-0">
+                            Opcional, máximo 500 caracteres. La IA la usa para clasificar los reportes, así que conviene que sea clara.
+                        </p>
+                    </div>
+
+                    @if (!isEdit)
+                    {
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label"></label>
+                            </div>
+                            <p class="small text-body-secondary mt-1 mb-0">Puedes cambiarlo después desde el listado.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

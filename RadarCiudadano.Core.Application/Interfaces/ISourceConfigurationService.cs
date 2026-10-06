@@ -5,6 +5,14 @@ namespace RadarCiudadano.Core.Application.Interfaces
 {
     public interface ISourceConfigurationService : IBaseServices<SourceConfiguration, SourceConfigurationDto>
     {
-        public Task<List<SourceConfigurationDto>> GetAllQueryWithInclude();
+        Task<List<SourceConfigurationDto>> GetAllQueryWithInclude();
+        Task<List<SourceConfigurationDto>> GetFiltered(int? institutionId, string? searchTerm = null, string? sourceType = null);
+
+        Task<SaveSourceConfigurationDto?> GetForEditAsync(int id, int? scopeInstitutionId);
+        Task<SaveSourceConfigurationResultDto> CreateAsync(SaveSourceConfigurationDto input);
+        Task<SaveSourceConfigurationResultDto> UpdateAsync(SaveSourceConfigurationDto input, int? scopeInstitutionId);
+        Task<bool> ToggleActive(int id, int? scopeInstitutionId);
+
+        Task<SourceTestResultDto> TestConnectionAsync(SaveSourceConfigurationDto input, int? scopeInstitutionId, CancellationToken cancellationToken = default);
     }
 }

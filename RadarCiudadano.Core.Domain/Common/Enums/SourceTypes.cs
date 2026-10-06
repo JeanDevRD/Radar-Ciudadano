@@ -1,9 +1,13 @@
 ﻿namespace RadarCiudadano.Core.Domain.Common.Enums
 {
-    public enum SourceType
+    public enum SourceTypes
     {
         WebForm = 0,
         Email,
-        Rss
+        Rss,
+        YouTube,
+        Facebook,
+        X
     }
+
 }
