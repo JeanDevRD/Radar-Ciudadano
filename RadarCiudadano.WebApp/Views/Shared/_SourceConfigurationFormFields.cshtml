@@ -1,0 +1,139 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@using RadarCiudadano.Core.Application.Interfaces
+@using RadarCiudadano.Core.Application.ViewModels.SourceConfiguration
+@using RadarCiudadano.Core.Domain.Common.Enums
+@inject ISourceTypeCatalog Catalog
+@model SaveSourceConfigurationViewModel
+@{
+    // Campos compartidos por Create y Edit. El <form> lo abre cada vista.
+    var isEdit = Model.Id > 0;
+    var isMap = User.IsInRole("Map");
+    var institutions = ViewData["Institutions"] as IEnumerable<SelectListItem> ?? [];
+    var current = Catalog.Find(Model.SourceType);
+
+    // Valor a mostrar: lo enviado/guardado; en un formulario nuevo, el valor por defecto del campo.
+    // Los paneles de otros tipos muestran siempre sus valores por defecto.
+    string? ValueOf(ISourceTypeDefinition type, SourceField field)
+    {
+        if (type.Type != Model.SourceType)
+        {
+            return field.DefaultValue;
+        }
+
+        var wasSubmitted = Model.Values.Count > 0;
+
+        if (field.Kind == FieldKind.Checkbox)
+        {
+            return wasSubmitted ? (Model.Values.GetValueOrDefault(field.Key) ?? "false") : field.DefaultValue;
+        }
+
+        return Model.Values.TryGetValue(field.Key, out var value) ? value : (wasSubmitted ? null : field.DefaultValue);
+    }
+
+    string? ErrorOf(SourceField field) =>
+        ViewData.ModelState.TryGetValue($"Values[{field.Key}]", out var entry)
+            ? entry.Errors.FirstOrDefault()?.ErrorMessage
+            : null;
+}
+
+<div class="console-card mb-4">
+    <div class="console-card-header">Datos generales</div>
+    <div class="console-card-body">
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="row g-3">
+            @if (isMap)
+            {
+                <div class="col-md-6">
+                    <label asp-for="InstitutionId" class="form-label"></label>
+                    @if (isEdit)
+                    {
+                        <input class="form-control" value="@(institutions.FirstOrDefault(i => i.Value == Model.InstitutionId.ToString())?.Text)" disabled />
+                    }
+                    else
+                    {
+                        <select asp-for="InstitutionId" asp-items="institutions" class="form-select">
+                            <option value="0">Selecciona una institución</option>
+                        </select>
+                        <span asp-validation-for="InstitutionId"></span>
+                    }
+                </div>
+            }
+
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+                <span asp-validation-for="Name"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SourceType" class="form-label"></label>
+                @if (isEdit)
+                {
+                    <input class="form-control" value="@(current?.Label ?? Model.SourceType)" disabled />
+                    <input type="hidden" asp-for="SourceType" data-min="@(current?.MinFrequencyMinutes ?? 1)" />
+                    <p class="small text-body-secondary mt-1 mb-0">El tipo no se puede cambiar. Crea otra fuente si necesitas otro tipo.</p>
+                }
+                else
+                {
+                    <select asp-for="SourceType" class="form-select">
+                        @foreach (var type in Catalog.All)
+                        {
+                            <option value="@type.Type" data-min="@type.MinFrequencyMinutes">@type.Label</option>
+                        }
+                    </select>
+                }
+                <span asp-validation-for="SourceType"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ExtractionFrequencyMinutes" class="form-label"></label>
+                <input asp-for="ExtractionFrequencyMinutes" type="number" min="1" max="1440" class="form-control" />
+                <span asp-validation-for="ExtractionFrequencyMinutes"></span>
+                <p class="small text-body-secondary mt-1 mb-0" id="freqHint">Mínimo @(current?.MinFrequencyMinutes ?? 1) minutos para este tipo.</p>
+            </div>
+
+            @if (!isEdit)
+            {
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive" class="form-check-input" role="switch" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                    <p class="small text-body-secondary mt-1 mb-0">Puedes cambiarlo después desde el listado.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="console-card">
+    <div class="console-card-header">Conexión</div>
+    <div class="console-card-body">
+        @* Un panel por tipo; el JS muestra solo el del tipo elegido. Los campos salen de la definición del tipo. *@
+        @foreach (var type in Catalog.All)
+        {
+            <div data-source-panel="@type.Type" hidden="@(type.Type != Model.SourceType)">
+                <div class="row g-3">
+                    @foreach (var field in type.Fields)
+                    {
+                        <partial name="_SourceField" model="(type.Type, field, ValueOf(type, field), ErrorOf(field), isEdit)" />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="console-card-footer justify-content-start">
+        <button type="button" id="testConnection" class="btn btn-outline-primary"
+                data-test-url="@Url.Action("TestConnection", "SourceConfiguration")">
+            Probar conexión
+        </button>
+        <span id="testResult" class="small text-body-secondary" role="status" aria-live="polite">
+            Valida las credenciales antes de guardar. No se guarda nada.
+        </span>
+    </div>
+</div>

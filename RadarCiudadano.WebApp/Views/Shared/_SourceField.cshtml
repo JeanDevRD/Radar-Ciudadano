@@ -1,0 +1,54 @@
+﻿@using RadarCiudadano.Core.Domain.Common.Enums
+
+@model (string Type, SourceField Field, string? Value, string? Error, bool IsEdit)
+@{
+    var field = Model.Field;
+    var id = $"{Model.Type}_{field.Key}";
+    var name = $"Values[{field.Key}]";
+
+    // Los secretos nunca vuelven a la pantalla: al editar se avisa que ya hay uno guardado.
+    var placeholder = field.Kind == FieldKind.Password && Model.IsEdit
+        ? "•••••••• guardada (vacío = conservar)"
+        : field.Placeholder;
+}
+
+<div class="col-md-@(field.Columns)">
+    @if (field.Kind == FieldKind.Checkbox)
+    {
+        <div class="form-check form-switch mt-md-4">
+            <input id="@id" name="@name" type="checkbox" value="true" class="form-check-input" role="switch"
+                   checked="@(Model.Value == "true")" />
+            <label for="@id" class="form-check-label">@field.Label</label>
+        </div>
+    }
+    else
+    {
+        <label for="@id" class="form-label">@field.Label</label>
+
+        @switch (field.Kind)
+        {
+            case FieldKind.Password:
+                <input id="@id" name="@name" type="password" class="form-control" autocomplete="new-password" placeholder="@placeholder" />
+                break;
+            case FieldKind.Number:
+                <input id="@id" name="@name" type="number" class="form-control" value="@Model.Value" min="@field.Min" max="@field.Max" />
+                break;
+            case FieldKind.Url:
+                <input id="@id" name="@name" type="url" class="form-control" value="@Model.Value" placeholder="@placeholder" autocomplete="off" />
+                break;
+            default:
+                <input id="@id" name="@name" type="text" class="form-control" value="@Model.Value" placeholder="@placeholder" autocomplete="off" />
+                break;
+        }
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <span class="field-validation-error">@Model.Error</span>
+    }
+
+    @if (!string.IsNullOrEmpty(field.Help))
+    {
+        <p class="small text-body-secondary mt-1 mb-0">@field.Help</p>
+    }
+</div>

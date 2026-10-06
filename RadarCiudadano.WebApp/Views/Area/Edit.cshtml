@@ -1,0 +1,32 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Area
+@model AreaViewModel
+@{
+    Layout = "_LayoutInstitutional";
+    ViewData["Title"] = "Editar área";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Editar área</h1>
+        <p class="console-lead">@Model.Name</p>
+    </div>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" asp-controller="Area" asp-action="Index">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+        Volver
+    </a>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<form asp-controller="Area" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <partial name="_AreaFormFields" model="Model" />
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <a class="btn btn-outline-secondary" asp-controller="Area" asp-action="Index">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

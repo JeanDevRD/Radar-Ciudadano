@@ -1,42 +1,11 @@
-# Visual Studio
+# Visual Studio / VS Code
 .vs/
-*.suo
+.vscode/
 *.user
-*.userosscache
-*.sln.docstates
 
 # Build results
 [Bb]in/
 [Oo]bj/
-
-# NuGet
-*.nupkg
-*.snupkg
-**/packages/*
-!**/packages/build/
-
-# Logs
-*.log
-
-# Secrets / entorno
-*.env
-
-# Visual Studio
-.vs/
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-
-# Build results
-[Bb]in/
-[Oo]bj/
-
-# NuGet
-*.nupkg
-*.snupkg
-**/packages/*
-!**/packages/build/
 
 # Logs
 *.log
@@ -44,9 +13,3 @@
 # Secretos / configuración local
 **/appsettings.json
 **/appsettings.Production.json
-
-# VS Code
-.vscode/
-
-# VS Code
-.vscode/
