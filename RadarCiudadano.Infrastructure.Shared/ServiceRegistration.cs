@@ -14,13 +14,13 @@ namespace RadarCiudadano.Infrastructure.Shared
         {
             #region Configurations
             services.Configure<MailSettings>(confi.GetSection("MailSettings"));
-            //services.Configure<GeminiSettings>(confi.GetSection("AiSettings"));
+            services.Configure<GeminiSettings>(confi.GetSection("AiSettings"));
             services.Configure<AppSettings>(confi.GetSection("AppSettings"));
             #endregion
 
             #region Services
             services.AddScoped<IEmailService, EmailService>();
-            //services.AddHttpClient<IAiProviderService, GeminiAiProviderService>();
+            services.AddHttpClient<IAiProviderService, GeminiAIProviderService>();
 
             // Cifrado de credenciales de las fuentes de ingesta.
             services.AddSingleton<ISecretProtector, SecretProtector>();
