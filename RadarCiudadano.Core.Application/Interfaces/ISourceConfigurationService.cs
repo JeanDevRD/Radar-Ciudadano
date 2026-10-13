@@ -11,7 +11,7 @@ namespace RadarCiudadano.Core.Application.Interfaces
         Task<SaveSourceConfigurationDto?> GetForEditAsync(int id, int? scopeInstitutionId);
         Task<SaveSourceConfigurationResultDto> CreateAsync(SaveSourceConfigurationDto input);
         Task<SaveSourceConfigurationResultDto> UpdateAsync(SaveSourceConfigurationDto input, int? scopeInstitutionId);
-        Task<bool> ToggleActive(int id, int? scopeInstitutionId);
+        Task<SourceConfigurationDto?> ToggleActive(int id, int? scopeInstitutionId);
 
         Task<SourceTestResultDto> TestConnectionAsync(SaveSourceConfigurationDto input, int? scopeInstitutionId, CancellationToken cancellationToken = default);
     }

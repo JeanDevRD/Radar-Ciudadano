@@ -6,7 +6,7 @@ namespace RadarCiudadano.Core.Application.Interfaces
     public interface IAreaService : IBaseServices<Area, AreaDto>
     {
         Task<List<AreaDto>> GetAllQueryWithInclude();
-        Task<bool> ToggleActive(int areaId, int institutionId);
+        Task<AreaDto?> ToggleActive(int areaId, int institutionId);
         Task<List<AreaDto>> GetAllByInstitution(int? institutionId, string? searchTerm = null);
         Task<bool> HasActiveAreas(int institutionId);
     }

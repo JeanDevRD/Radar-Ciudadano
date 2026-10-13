@@ -68,7 +68,7 @@ namespace RadarCiudadano.Core.Application.Services
             }
         }
 
-        public async Task<bool> ToggleActive(int areaId, int institutionId)
+        public async Task<AreaDto?> ToggleActive(int areaId, int institutionId)
         {
             try
             {
@@ -77,12 +77,12 @@ namespace RadarCiudadano.Core.Application.Services
                 // Solo puede cambiar categorías de su propia institución (RN-07).
                 if (areas == null || areas.InstitutionId != institutionId)
                 {
-                    return false;
+                    return null;
                 }
 
                 areas.IsActive = !areas.IsActive;
                 await _repository.UpdateAsync(areas, areaId);
-                return true;
+                return mapper.Map<AreaDto>(areas);
             }
             catch (Exception ex)
             {

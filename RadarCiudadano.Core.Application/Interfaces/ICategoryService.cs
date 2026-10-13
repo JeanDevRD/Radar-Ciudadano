@@ -8,6 +8,6 @@ namespace RadarCiudadano.Core.Application.Interfaces
         Task<List<CategoryDto>> GetAllQueryWithInclude();
         Task<List<CategoryDto>> GetAllByInstitution(int? institutionId, string? searchTerm = null);
         Task<bool> HasActiveCategories(int institutionId);
-        Task<bool> ToggleActive(int categoryId, int institutionId);
+        Task<CategoryDto?> ToggleActive(int categoryId, int institutionId);
     }
 }

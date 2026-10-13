@@ -14,11 +14,13 @@ namespace RadarCiudadano.WebApp.Controllers
     {
         IMapper _mapper;
         IAccountServiceForWebApp _accountService;
+        IAuditLogService _audit;
 
-        public LoginController(IMapper map, IAccountServiceForWebApp accountService)
+        public LoginController(IMapper map, IAccountServiceForWebApp accountService, IAuditLogService audit)
         {
             _mapper = map;
             _accountService = accountService;
+            _audit = audit;
         }
 
 
@@ -57,6 +59,7 @@ namespace RadarCiudadano.WebApp.Controllers
             if (!ModelState.IsValid)
             {
                 ModelState.AddModelError(string.Empty, "Datos inválidos");
+                await _audit.LogAsync("Intento de inicio de sesión", "User", null, $"Nombre de usuario: {model.UserName}");
                 return View(model);
             }
 
@@ -70,11 +73,11 @@ namespace RadarCiudadano.WebApp.Controllers
                 ModelState.AddModelError(
                 string.Empty,
                 string.Join(", ", result.Errors));
-
+                await _audit.LogAsync("Intento de inicio de sesión", "User", null, $"Nombre de usuario: {model.UserName}");
                 return View(model);
             }
-
-
+            var user = await _accountService.GetCurrentUserAsync();
+            await _audit.LogAsync("Inicio de sesión exitoso", "User", user?.Id.ToString(), $"Nombre de usuario: {user?.UserName}");
 
             if (result.Role == Role.Administrator.ToString())
             {
@@ -96,6 +99,8 @@ namespace RadarCiudadano.WebApp.Controllers
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
+            var user = await _accountService.GetCurrentUserAsync();
+            await _audit.LogAsync("Cierre de sesión", "User", user?.Id.ToString(), $"Nombre de usuario: {user?.UserName}");
             await _accountService.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
@@ -128,7 +133,6 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             var confirmed = await _accountService.ConfirmAccountAsync(userId, token);
-
 
             return View(confirmed);
         }

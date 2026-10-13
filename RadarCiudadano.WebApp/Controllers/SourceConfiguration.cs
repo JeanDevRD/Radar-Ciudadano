@@ -16,61 +16,25 @@ namespace RadarCiudadano.WebApp.Controllers
         private readonly ISourceConfigurationService _sourceService;
         private readonly ISourceTypeCatalog _catalog;
         private readonly IInstitutionService _institutionService;
+        private readonly IAuditLogService _audit;
 
         public SourceConfigurationController(
             IAccountServiceForWebApp account,
             IMapper mapper,
             ISourceConfigurationService sourceService,
             ISourceTypeCatalog catalog,
-            IInstitutionService institutionService)
+            IInstitutionService institutionService,
+            IAuditLogService audit)
         {
             _accountService = account;
             _mapper = mapper;
             _sourceService = sourceService;
             _catalog = catalog;
             _institutionService = institutionService;
+            _audit = audit;
         }
 
-        private bool IsMap => User.IsInRole("Map");
-
-        // Scope: institución a la que se limita la operación. MAP = null (sin restricción).
-        // Ok es false si es un Administrador sin institución asignada.
-        private async Task<(bool Ok, int? Scope)> GetScopeAsync()
-        {
-            if (IsMap)
-            {
-                return (true, null);
-            }
-
-            var user = await _accountService.GetCurrentUserAsync();
-            return (user?.InstitucionId is not null, user?.InstitucionId);
-        }
-
-        // Solo el MAP necesita el select de instituciones.
-        private async Task LoadInstitutionsAsync(bool onlyActive)
-        {
-            if (!IsMap)
-            {
-                return;
-            }
-
-            var institutions = await _institutionService.GetAllListDto();
-
-            ViewData["Institutions"] = institutions
-                .Where(i => !onlyActive || i.IsActive)
-                .OrderBy(i => i.Name)
-                .Select(i => new SelectListItem(i.Name, i.Id.ToString()))
-                .ToList();
-        }
-
-        private void AddErrors(IEnumerable<FieldErrorDto> errors)
-        {
-            foreach (var error in errors)
-            {
-                var key = error.IsParameter ? $"Values[{error.Key}]" : error.Key;
-                ModelState.AddModelError(key, error.Message);
-            }
-        }
+       
 
         [HttpGet]
         public async Task<IActionResult> Index(string? searchTerm, string? sourceType, int? institutionId)
@@ -123,6 +87,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 if (result.Success)
                 {
                     TempData["Success"] = "Fuente creada exitosamente.";
+                    await _audit.LogAsync("Creación de fuente", "SourceConfiguration", result.Id?.ToString(), $"Nombre de fuente: {model.Name}");
                     return RedirectToAction(nameof(Index));
                 }
 
@@ -179,6 +144,7 @@ namespace RadarCiudadano.WebApp.Controllers
 
                 if (result.Success)
                 {
+                    await _audit.LogAsync("Actualización de fuente", "SourceConfiguration", result.Id?.ToString(), $"Nombre de fuente: {model.Name}");
                     TempData["Success"] = "Fuente actualizada exitosamente.";
                     return RedirectToAction(nameof(Index));
                 }
@@ -201,15 +167,15 @@ namespace RadarCiudadano.WebApp.Controllers
                 return Forbid();
             }
 
-            // El servicio devuelve false si no existe o es de otra institución.
+            // El servicio devuelve null si no existe o es de otra institución.
             var result = await _sourceService.ToggleActive(id, scope);
 
-            if (!result)
+            if (result == null)
             {
                 TempData["Error"] = "No se pudo actualizar la fuente.";
                 return RedirectToAction(nameof(Index));
             }
-
+            await _audit.LogAsync("Actualización de estado de fuente", "SourceConfiguration", result.Id.ToString(), $"Nombre de fuente: {result.Name}");
             TempData["Success"] = "Estado de la fuente actualizado.";
             return RedirectToAction(nameof(Index));
         }
@@ -228,6 +194,47 @@ namespace RadarCiudadano.WebApp.Controllers
             var result = await _sourceService.TestConnectionAsync(_mapper.Map<SaveSourceConfigurationDto>(model), scope);
 
             return Json(new { ok = result.Success, message = result.Message });
+        }
+
+        private bool IsMap => User.IsInRole("Map");
+
+        // Scope: institución a la que se limita la operación. MAP = null (sin restricción).
+        // Ok es false si es un Administrador sin institución asignada.
+        private async Task<(bool Ok, int? Scope)> GetScopeAsync()
+        {
+            if (IsMap)
+            {
+                return (true, null);
+            }
+
+            var user = await _accountService.GetCurrentUserAsync();
+            return (user?.InstitucionId is not null, user?.InstitucionId);
+        }
+
+        // Solo el MAP necesita el select de instituciones.
+        private async Task LoadInstitutionsAsync(bool onlyActive)
+        {
+            if (!IsMap)
+            {
+                return;
+            }
+
+            var institutions = await _institutionService.GetAllListDto();
+
+            ViewData["Institutions"] = institutions
+                .Where(i => !onlyActive || i.IsActive)
+                .OrderBy(i => i.Name)
+                .Select(i => new SelectListItem(i.Name, i.Id.ToString()))
+                .ToList();
+        }
+
+        private void AddErrors(IEnumerable<FieldErrorDto> errors)
+        {
+            foreach (var error in errors)
+            {
+                var key = error.IsParameter ? $"Values[{error.Key}]" : error.Key;
+                ModelState.AddModelError(key, error.Message);
+            }
         }
     }
 }

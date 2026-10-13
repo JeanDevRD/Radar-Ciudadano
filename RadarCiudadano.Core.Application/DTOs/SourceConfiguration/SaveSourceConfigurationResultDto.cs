@@ -9,6 +9,7 @@ namespace RadarCiudadano.Core.Application.DTOs.SourceConfiguration
 
     public class SaveSourceConfigurationResultDto
     {
+        public int? Id { get; set; }
         public SourceConfigurationDto? Source { get; set; }
         public bool NotFound { get; set; }
         public List<FieldErrorDto> Errors { get; } = [];

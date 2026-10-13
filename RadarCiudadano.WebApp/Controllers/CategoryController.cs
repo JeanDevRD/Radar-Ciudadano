@@ -12,12 +12,14 @@ namespace RadarCiudadano.WebApp.Controllers
         private readonly IAccountServiceForWebApp _accountService;
         private readonly IMapper _mapper;
         private readonly ICategoryService _categoryService;
+        private readonly IAuditLogService _audit;
 
-        public CategoryController(IAccountServiceForWebApp account, IMapper mapper, ICategoryService category)
+        public CategoryController(IAccountServiceForWebApp account, IMapper mapper, ICategoryService category, IAuditLogService audit)
         {
             _accountService = account;
             _mapper = mapper;
             _categoryService = category;
+            _audit = audit;
         }
 
         private async Task<int?> GetInstitutionIdAsync()
@@ -97,6 +99,7 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             TempData["Success"] = "Categoría creada exitosamente.";
+            await _audit.LogAsync("Creación de categoría", "Category", result.Id.ToString(), $"Nombre: {result.Name}");
             return RedirectToAction(nameof(Index));
         }
 
@@ -166,7 +169,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 TempData["Error"] = "Ocurrió un error al guardar la categoría.";
                 return View(model);
             }
-
+            await _audit.LogAsync("Edición de categoría", "Category", result.Id.ToString(), $"Nombre: {result.Name}");
             TempData["Success"] = "Categoría actualizada exitosamente.";
             return RedirectToAction(nameof(Index));
         }
@@ -184,11 +187,13 @@ namespace RadarCiudadano.WebApp.Controllers
             // El servicio devuelve false si no existe o es de otra institución.
             var result = await _categoryService.ToggleActive(id, institutionId.Value);
 
-            if (!result)
+            if (result == null)
             {
                 TempData["Error"] = "No se pudo actualizar la categoría.";
                 return RedirectToAction(nameof(Index));
             }
+
+            await _audit.LogAsync("Actualización de estado de categoría", "Category", result.Id.ToString(), $"Nombre: {result.Name}");
 
             TempData["Success"] = "Estado de la categoría actualizado.";
             return RedirectToAction(nameof(Index));

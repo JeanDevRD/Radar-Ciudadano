@@ -17,12 +17,14 @@ namespace RadarCiudadano.WebApp.Controllers
         IMapper _mapper;
         IAccountServiceForWebApp _accountService;
         IInstitutionService _institutionService;
+        IAuditLogService _audit;
 
-        public UserController(IMapper mapper, IAccountServiceForWebApp accountService, IInstitutionService institutionService)
+        public UserController(IMapper mapper, IAccountServiceForWebApp accountService, IInstitutionService institutionService, IAuditLogService audit)
         {
             _mapper = mapper;
             _accountService = accountService;
             _institutionService = institutionService;
+            _audit = audit;
         }
 
         [HttpGet]
@@ -156,7 +158,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(saveVM);
             }
 
-
+            await _audit.LogAsync("Creación de usuario", "User", saveDto.Id.ToString(), $"Nombre de usuario: {saveDto.UserName}");
             TempData["SuccessMessage"] = "Usuario creado exitosamente.";
             return RedirectToAction("Index");
         }
@@ -241,6 +243,7 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             TempData["SuccessMessage"] = "Usuario actualizado exitosamente.";
+            await _audit.LogAsync("Edición de usuario", "User", saveDto.Id.ToString(), $"Nombre de usuario: {saveDto.UserName}");
             return RedirectToAction("Index");
         }
 
@@ -266,6 +269,7 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             TempData["SuccessMessage"] = updatedUserDto.Status ? "Usuario activado exitosamente." : "Usuario desactivado exitosamente.";
+            await _audit.LogAsync("Cambio de estado de usuario", "User", updatedUserDto.Id.ToString(), $"Nombre de usuario: {updatedUserDto.UserName}, Estado: {(updatedUserDto.Status ? "Activo" : "Inactivo")}");
             return RedirectToAction("Index");
 
         }

@@ -13,6 +13,7 @@ namespace RadarCiudadano.Core.Application.Services
         private readonly ISourceParametersSerializer _serializer;
         private readonly ISourceInputValidator _validator;
         private readonly IEnumerable<ISourceConnectionTester> _testers;
+        private readonly IMapper _mapper;
 
         public SourceConfigurationService(
             ISourceConfigurationRepository repository,
@@ -21,7 +22,9 @@ namespace RadarCiudadano.Core.Application.Services
             ISourceTypeCatalog catalog,
             ISourceParametersSerializer serializer,
             ISourceInputValidator validator,
+            IMapper mapper,
             IEnumerable<ISourceConnectionTester> testers) : base(map, repository)
+           
         {
             _institutions = institutions;
             _catalog = catalog;
@@ -195,7 +198,7 @@ namespace RadarCiudadano.Core.Application.Services
             return result;
         }
 
-        public async Task<bool> ToggleActive(int id, int? scopeInstitutionId)
+        public async Task<SourceConfigurationDto?> ToggleActive(int id, int? scopeInstitutionId)
         {
             try
             {
@@ -203,12 +206,12 @@ namespace RadarCiudadano.Core.Application.Services
 
                 if (source == null || (scopeInstitutionId.HasValue && source.InstitutionId != scopeInstitutionId.Value))
                 {
-                    return false;
+                    return null;
                 }
 
                 source.IsActive = !source.IsActive;
                 await _repository.UpdateAsync(source, id);
-                return true;
+                return _mapper.Map<SourceConfigurationDto>(source);
             }
             catch (Exception ex)
             {
