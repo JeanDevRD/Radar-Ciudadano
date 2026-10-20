@@ -22,6 +22,7 @@ namespace RadarCiudadano.Infrastructure.Shared
             services.AddScoped<IEmailService, EmailService>();
             services.AddHttpClient<IAiProviderService, GeminiAIProviderService>();
 
+
             // Cifrado de credenciales de las fuentes de ingesta.
             services.AddSingleton<ISecretProtector, SecretProtector>();
 

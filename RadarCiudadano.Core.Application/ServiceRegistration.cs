@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
+using RadarCiudadano.Core.Application.Services.AiPrompt;
 using RadarCiudadano.Core.Application.Services.SourceType;
 
 namespace RadarCiudadano.Core.Application
@@ -30,6 +31,8 @@ namespace RadarCiudadano.Core.Application
             service.AddSingleton<ISourceTypeCatalog, SourceTypeCatalog>();
             service.AddScoped<ISourceParametersSerializer, SourceParametersSerializer>();
             service.AddScoped<ISourceInputValidator, SourceInputValidator>();
+            service.AddSingleton<IPromptBuilder, PromptBuilder>();
+            service.AddScoped<IAiClassifier, AiClassifier>();
 
             #endregion
         }
