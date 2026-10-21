@@ -4,6 +4,7 @@ namespace RadarCiudadano.Core.Domain.Interfaces
 {
     public interface IReportRepository : IBaseRepository<Report>
     {
-        
+        Task<bool> ExistsByExternalIdAsync(int institutionId, string externalId);
+        Task<bool> TrackingCodeExistsAsync(string trackingCode);
     }
 }

@@ -33,6 +33,8 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<ISourceInputValidator, SourceInputValidator>();
             service.AddSingleton<IPromptBuilder, PromptBuilder>();
             service.AddScoped<IAiClassifier, AiClassifier>();
+            service.AddScoped<ITrackingCodeGenerator, TrackingCodeGenerator>();
+            service.AddScoped<IReportIntakeService, ReportIntakeService>();
 
             #endregion
         }
