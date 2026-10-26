@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RadarCiudadano.Core.Domain.Common.Enums;
 using RadarCiudadano.Core.Domain.Entities;
 using RadarCiudadano.Core.Domain.Interfaces;
 using RadarCiudadano.Infraestructure.Persistence.Context;
@@ -21,6 +22,13 @@ namespace RadarCiudadano.Infraestructure.Persistence.Repositories
         public Task<bool> TrackingCodeExistsAsync(string trackingCode)
         {
             return _context.Reports.IgnoreQueryFilters().AnyAsync(r => r.TrackingCode == trackingCode);
+        }
+
+        public Task<List<Report>> GetPendingClassificationAsync()
+        {
+            return _context.Reports
+               .Where(r => r.Status == ReportStatus.PendingClassification.ToString()).ToListAsync();
+
         }
     }
 }

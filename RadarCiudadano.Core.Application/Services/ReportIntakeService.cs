@@ -29,6 +29,7 @@ namespace RadarCiudadano.Core.Application.Services
         private readonly INotificationService _notifications;
         private readonly IAuditLogService _audit;
         private readonly ILogger<ReportIntakeService> _logger;
+        private readonly IAiClassificationContextFactory _contextFactory;
 
         public ReportIntakeService(
             IReportService reports,
@@ -41,6 +42,7 @@ namespace RadarCiudadano.Core.Application.Services
             ITrackingCodeGenerator codeGenerator,
             INotificationService notifications,
             IAuditLogService audit,
+            IAiClassificationContextFactory contextFactory,
             ILogger<ReportIntakeService> logger)
         {
             _reports = reports;
@@ -54,6 +56,7 @@ namespace RadarCiudadano.Core.Application.Services
             _notifications = notifications;
             _audit = audit;
             _logger = logger;
+            _contextFactory = contextFactory;
         }
 
         public async Task<ReportIntakeResultDto> CreateAsync(ReportIntakeRequestDto request, CancellationToken cancellationToken = default)
@@ -85,7 +88,7 @@ namespace RadarCiudadano.Core.Application.Services
             }
 
             // 3. Clasificación con IA. Si falla, el reporte se guarda igual como PendingClassification.
-            var aiRequest = await BuildAiRequestAsync(institution.Id, subject, comment);
+            var aiRequest = await _contextFactory.BuildAsync(institution.Id, subject, comment);
             var ai = await _classifier.ClassifyAsync(aiRequest, cancellationToken);
 
             var status = ai.Success ? ReportStatus.Open : ReportStatus.PendingClassification;

@@ -6,5 +6,6 @@ namespace RadarCiudadano.Core.Domain.Interfaces
     {
         Task<bool> ExistsByExternalIdAsync(int institutionId, string externalId);
         Task<bool> TrackingCodeExistsAsync(string trackingCode);
+        Task<List<Report>> GetPendingClassificationAsync();
     }
 }

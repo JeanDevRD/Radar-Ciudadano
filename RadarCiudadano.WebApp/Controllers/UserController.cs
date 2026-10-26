@@ -100,6 +100,13 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(saveVM);
             }
 
+            var currentUser = await _accountService.GetCurrentUserAsync();
+
+            if (User.IsInRole("Administrator") && currentUser?.InstitucionId != null)
+            {
+                saveVM.InstitucionId = currentUser.InstitucionId;
+            }
+
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
 
             var tempId = Guid.NewGuid().ToString();
@@ -158,7 +165,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(saveVM);
             }
 
-            await _audit.LogAsync("Creación de usuario", "User", saveDto.Id.ToString(), $"Nombre de usuario: {saveDto.UserName}");
+            await _audit.LogAsync("Creación de usuario", "User", result.Id, $"Nombre de usuario: {saveDto.UserName}");
             TempData["SuccessMessage"] = "Usuario creado exitosamente.";
             return RedirectToAction("Index");
         }
