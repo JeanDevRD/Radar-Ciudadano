@@ -123,9 +123,9 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(saveVM);
                 }
 
-                if (saveVM.PhotoFile.Length > 1_048_576)
+                if (saveVM.PhotoFile.Length > 5_242_880)
                 {
-                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 5 MB.");
                     await LoadInstitutionsAsync(onlyActive: true);
                     return View(saveVM);
                 }

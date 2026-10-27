@@ -22,6 +22,8 @@ namespace RadarCiudadano.Infrastructure.Shared
             services.AddScoped<IEmailService, EmailService>();
             services.AddHttpClient<IAiProviderService, GeminiAIProviderService>();
             services.AddScoped<INotificationService, NotificationService>();
+            services.Configure<FileStorageSettings>(confi.GetSection("FileStorage"));
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
             // Cifrado de credenciales de las fuentes de ingesta.
             services.AddSingleton<ISecretProtector, SecretProtector>();

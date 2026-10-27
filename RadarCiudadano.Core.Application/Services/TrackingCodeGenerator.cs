@@ -1,10 +1,8 @@
 ﻿using RadarCiudadano.Core.Application.Helpers;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
 using System.Security.Cryptography;
-using System.Text;
+
 
 namespace RadarCiudadano.Core.Application.Services
 {
