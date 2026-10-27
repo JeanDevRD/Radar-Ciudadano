@@ -116,6 +116,10 @@ namespace RadarCiudadano.Core.Application.Services
                 IsAnonymous = request.IsAnonymous,
                 ContactEmail = contactEmail,
                 SourceUrl = NullIfBlank(request.SourceUrl),
+                AttachmentFileName = NullIfBlank(request.AttachmentFileName),
+                AttachmentStoredFileName = NullIfBlank(request.AttachmentStoredFileName),
+                AttachmentContentType = NullIfBlank(request.AttachmentContentType),
+                AttachmentSizeBytes = request.AttachmentSizeBytes,
                 RegistrationDate = now,
                 ReportHistories =
                 [
@@ -162,35 +166,6 @@ namespace RadarCiudadano.Core.Application.Services
             }
 
             return ReportIntakeResultDto.Created(saved.TrackingCode, ai.Success);
-        }
-
-        private async Task<AiClassificationRequest> BuildAiRequestAsync(int institutionId, string? subject, string comment)
-        {
-            // RN-09: la IA solo ve las categorías y áreas activas de esta institución.
-            var categories = (await _categories.GetAllByInstitution(institutionId))
-                .Where(c => c.IsActive)
-                .Select(c => new AiCategoryOption(c.Id, c.Name, c.Description))
-                .ToList();
-
-            var areas = (await _areas.GetAllByInstitution(institutionId))
-                .Where(a => a.IsActive)
-                .Select(a => new AiAreaOption(a.Id, a.Name))
-                .ToList();
-
-            // El contexto de incidentes es opcional: si la consulta falla, se clasifica sin él.
-            var incidents = new List<AiIncidentOption>();
-            try
-            {
-                incidents = (await _incidentQuery.GetOpenByInstitutionAsync(institutionId))
-                    .Select(i => new AiIncidentOption(i.Id, i.IncidentCode, i.Title))
-                    .ToList();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "No se pudieron cargar los incidentes abiertos de la institución {InstitutionId}.", institutionId);
-            }
-
-            return new AiClassificationRequest(subject, comment, categories, areas, incidents);
         }
 
         private static string BuildHistoryNote(SourceTypes channel, AiClassificationResult ai, AiClassificationRequest aiRequest)
@@ -250,6 +225,16 @@ namespace RadarCiudadano.Core.Application.Services
             if (request.ExternalId?.Trim().Length > MaxExternalIdLength)
             {
                 errors.Add(new FieldErrorDto("ExternalId", "El identificador externo es demasiado largo."));
+            }
+
+            if (request.AttachmentFileName?.Trim().Length > 300)
+            {
+                errors.Add(new FieldErrorDto("AttachmentFile", "El nombre del archivo es demasiado largo."));
+            }
+
+            if (request.AttachmentStoredFileName?.Trim().Length > 100 || request.AttachmentContentType?.Trim().Length > 100)
+            {
+                errors.Add(new FieldErrorDto("AttachmentFile", "No se pudo procesar el adjunto."));
             }
 
             var url = request.SourceUrl?.Trim();

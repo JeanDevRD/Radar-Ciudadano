@@ -1,0 +1,79 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Report
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model SaveReportViewModel
+@{
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Reportar un problema";
+    var institutions = ViewData["Institutions"] as List<SelectListItem> ?? [];
+}
+
+<section class="py-5">
+    <div class="container" style="max-width: 720px;">
+        <h1 class="mb-2">Reportar un problema</h1>
+        <p class="text-body-secondary mb-4">Cuéntanos qué pasó. No necesitas crear una cuenta.</p>
+
+        @if (ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0)
+        {
+            <div class="alert alert-danger" role="alert">
+                @foreach (var error in entry.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form asp-controller="Public" asp-action="Report" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label asp-for="InstitutionId" class="form-label"></label>
+                <select asp-for="InstitutionId" asp-items="institutions" class="form-select">
+                    <option value="">Selecciona una institución</option>
+                </select>
+                <span asp-validation-for="InstitutionId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Subject" class="form-label"></label>
+                <input asp-for="Subject" class="form-control" maxlength="250" autocomplete="off" />
+                <span asp-validation-for="Subject" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Comment" class="form-label"></label>
+                <textarea asp-for="Comment" class="form-control" rows="6" maxlength="4000"></textarea>
+                <p class="small text-body-secondary mt-1 mb-0">Entre 20 y 4000 caracteres.</p>
+                <span asp-validation-for="Comment" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="IsAnonymous" class="form-check-input" />
+                <label asp-for="IsAnonymous" class="form-check-label"></label>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ContactEmail" class="form-label"></label>
+                <input asp-for="ContactEmail" type="email" class="form-control" autocomplete="off" />
+                <p class="small text-body-secondary mt-1 mb-0">Opcional. Sin correo, no hay notificaciones.</p>
+                <span asp-validation-for="ContactEmail" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="AttachmentFile" class="form-label"></label>
+                <input asp-for="AttachmentFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                <p class="small text-body-secondary mt-1 mb-0">Opcional. PDF, JPG o PNG, máximo 5 MB.</p>
+                <span asp-validation-for="AttachmentFile" class="text-danger small"></span>
+            </div>
+
+            @* Campo trampa anti-spam, invisible para una persona. *@
+            <div style="position:absolute; left:-9999px;" aria-hidden="true">
+                <label for="Website">Deja este campo vacío</label>
+                <input asp-for="Website" id="Website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">Enviar reporte</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
