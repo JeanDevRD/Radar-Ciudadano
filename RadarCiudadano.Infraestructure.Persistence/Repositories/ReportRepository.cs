@@ -30,6 +30,15 @@ namespace RadarCiudadano.Infraestructure.Persistence.Repositories
                .Where(r => r.Status == ReportStatus.PendingClassification.ToString()).ToListAsync();
 
         }
+
+        public Task<Report?> GetByTrackingCodeAsync(string trackingCode) =>
+             _context.Reports
+              .Include(r => r.Institution)
+              .Include(r => r.ReportHistories)
+              .AsNoTracking()
+              .FirstOrDefaultAsync(r => r.TrackingCode == trackingCode);
     }
+
+
 }
 

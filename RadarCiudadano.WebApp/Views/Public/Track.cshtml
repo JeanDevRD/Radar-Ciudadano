@@ -1,0 +1,120 @@
+﻿@using RadarCiudadano.Core.Application.Helpers
+@using RadarCiudadano.Core.Application.ViewModels.Report
+@model TrackReportViewModel
+@{
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Consultar mi caso";
+}
+
+<section class="gov-page-head">
+    <div class="container">
+        <div class="gov-page-head-inner">
+            <h1>Consultar mi caso</h1>
+            <p>Escribe el código que recibiste al enviar tu reporte para ver en qué etapa va.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container" style="max-width: 860px;">
+        <form asp-controller="Public" asp-action="Track" method="post" class="track-search mb-4">
+            <label asp-for="TrackingCode" class="form-label fw-semibold"></label>
+            <div class="input-group input-group-lg">
+                <input asp-for="TrackingCode" class="form-control text-uppercase" maxlength="50"
+                       autocomplete="off" placeholder="Ejemplo: RC-2026-000123" />
+                <button class="btn btn-primary px-4" type="submit">Consultar</button>
+            </div>
+            <span asp-validation-for="TrackingCode" class="text-danger small"></span>
+        </form>
+
+        @if (Model.Searched && Model.Result is null)
+        {
+            <div class="alert alert-warning" role="alert">
+                No encontramos un reporte con ese código. Revisa que esté bien escrito, incluyendo los guiones.
+            </div>
+        }
+
+        @if (Model.Result is { } r)
+        {
+            var steps = new[] { "Recibido", "En revisión", "Asignado", "En proceso", "Resuelto" };
+            var closed = r.StatusLabel == "Cerrado";
+            var currentIndex = closed ? steps.Length - 1 : Math.Max(0, Array.IndexOf(steps, r.StatusLabel));
+            var reachedAt = r.Timeline.GroupBy(t => t.StatusLabel).ToDictionary(g => g.Key, g => g.First().Date);
+            var isFinal = closed || r.StatusLabel == "Resuelto";
+
+            <div class="gov-card mb-4">
+                <div class="gov-card-section">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                        <div>
+                            <p class="small text-body-secondary mb-0">Código de seguimiento</p>
+                            <p class="track-code mb-0">@r.TrackingCode</p>
+                        </div>
+                        <span class="gov-badge @(isFinal ? "is-success" : "")">@r.StatusLabel</span>
+                    </div>
+
+                    <dl class="row gov-facts mb-0">
+                        <div class="col-md-4 mb-2">
+                            <dt>Institución</dt>
+                            <dd>@r.InstitutionName</dd>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <dt>Registrado</dt>
+                            <dd>@DominicanTime.ToLocal(r.RegistrationDate).ToString("dd/MM/yyyy HH:mm")</dd>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <dt>Última actualización</dt>
+                            <dd>@DominicanTime.ToLocal(r.LastUpdateDate).ToString("dd/MM/yyyy HH:mm")</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="gov-card-section">
+                    <h2 class="gov-step-title">Avance de tu caso</h2>
+                    <ol class="stepper">
+                        @for (var i = 0; i < steps.Length; i++)
+                        {
+                            var state = (closed || i < currentIndex) ? "is-done" : (i == currentIndex ? "is-current" : "");
+                            <li class="@state" aria-current="@(state == "is-current" ? "step" : null)">
+                                @steps[i]
+                                @if (reachedAt.TryGetValue(steps[i], out var when))
+                                {
+                                    <span class="stepper-date">@DominicanTime.ToLocal(when).ToString("dd/MM/yyyy")</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                    @if (closed)
+                    {
+                        <p class="small text-body-secondary mt-3 mb-0">Este caso fue cerrado por la institución.</p>
+                    }
+                </div>
+
+                <div class="gov-card-section">
+                    <h2 class="gov-step-title">Respuestas de la institución</h2>
+                    @if (r.Responses.Count == 0)
+                    {
+                        <p class="text-body-secondary mb-0">Todavía no hay respuestas oficiales. Cuando la institución responda, la verás aquí.</p>
+                    }
+                    else
+                    {
+                        foreach (var response in r.Responses)
+                        {
+                            <div class="gov-response">
+                                <p class="mb-1">@response.Message</p>
+                                <p class="small text-body-secondary mb-0">@DominicanTime.ToLocal(response.Date).ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <p class="small text-body-secondary">
+                Solo mostramos el estado y las respuestas oficiales. Tus datos personales nunca aparecen en esta página.
+            </p>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

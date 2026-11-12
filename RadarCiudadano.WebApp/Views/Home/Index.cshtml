@@ -7,8 +7,8 @@
     <svg class="hero-radar" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
             <linearGradient id="heroSweep" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#1f4e8c" stop-opacity="0" />
-                <stop offset="1" stop-color="#1f4e8c" stop-opacity=".22" />
+                <stop offset="0" stop-color="#8fb8ff" stop-opacity="0" />
+                <stop offset="1" stop-color="#8fb8ff" stop-opacity=".3" />
             </linearGradient>
         </defs>
         <circle class="radar-ring" cx="200" cy="200" r="62" />
@@ -19,24 +19,24 @@
         <g class="radar-sweep">
             <path d="M200 200 L200 26 A174 174 0 0 1 350 113 Z" fill="url(#heroSweep)" />
         </g>
-        <circle cx="272" cy="128" r="5.5" fill="#a93440" />
-        <circle cx="132" cy="150" r="5" fill="#1f4e8c" />
-        <circle cx="240" cy="272" r="5" fill="#1f4e8c" />
+        <circle cx="272" cy="128" r="5.5" fill="#ff8a96" />
+        <circle cx="132" cy="150" r="5" fill="#8fb8ff" />
+        <circle cx="240" cy="272" r="5" fill="#8fb8ff" />
     </svg>
 
     <div class="container hero-inner">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
                 <h1 class="mb-3">Si un servicio público te falló, cuéntanoslo</h1>
-                <p class="lead text-body-secondary hero-lead mb-4">
+                <p class="lead hero-lead mb-4">
                     Tu reporte llega a la institución responsable y recibe un código para que veas cómo avanza.
                     No necesitas crear una cuenta.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-primary btn-lg" asp-controller="Public" asp-action="Report">Reportar un problema</a>
-                    <a class="btn btn-outline-primary btn-lg bg-white" asp-controller="Public" asp-action="Track">Consultar mi caso</a>
+                    <a class="btn btn-light btn-lg fw-semibold" asp-controller="Public" asp-action="Report">Reportar un problema</a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Public" asp-action="Track">Consultar mi caso</a>
                 </div>
-                <p class="small text-body-secondary mt-3 mb-0">Puedes enviar tu reporte de forma anónima.</p>
+                <p class="hero-note small mt-3 mb-0">Puedes enviar tu reporte de forma anónima.</p>
             </div>
 
             <div class="col-lg-6">
@@ -156,7 +156,7 @@
     <div class="container py-lg-3">
         <div class="row">
             <div class="col-lg-9">
-                <div class="privacy-note border-start border-4 p-4">
+                <div class="privacy-note p-4">
                     <h2 class="h4 fw-bold mb-2">Sobre tu privacidad</h2>
                     <p class="mb-0">
                         Tu correo es opcional. Si envías el reporte de forma anónima, la institución no lo verá:

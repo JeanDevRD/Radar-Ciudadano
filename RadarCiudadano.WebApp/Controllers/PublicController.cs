@@ -15,12 +15,14 @@ namespace RadarCiudadano.WebApp.Controllers
         private readonly IReportIntakeService _intake;
         private readonly IInstitutionService _institutions;
         private readonly IFileStorageService _fileStorage;
+        private readonly IReportTrackingService _tracking;
 
-        public PublicController(IReportIntakeService intake, IInstitutionService institutions, IFileStorageService fileStorage)
+        public PublicController(IReportIntakeService intake, IInstitutionService institutions, IFileStorageService fileStorage, IReportTrackingService tracking)
         {
             _intake = intake;
             _institutions = institutions;
             _fileStorage = fileStorage;
+            _tracking = tracking;
         }
 
         [HttpGet]
@@ -124,6 +126,26 @@ namespace RadarCiudadano.WebApp.Controllers
             TempData.Keep(ConfirmationCodeKey);   // sobrevive si el usuario recarga la página
             ViewData["TrackingCode"] = code;
             return View();
+        }
+
+        [HttpGet]
+        public IActionResult Track()
+        {
+            return View(new TrackReportViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Track(TrackReportViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            model.Result = await _tracking.GetByCodeAsync(model.TrackingCode);
+            model.Searched = true;
+            return View(model);
         }
 
         private async Task LoadInstitutionsAsync()
