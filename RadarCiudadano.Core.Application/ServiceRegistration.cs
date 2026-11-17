@@ -39,6 +39,7 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IAiClassificationContextFactory, AiClassificationContextFactory>();
             service.AddHostedService<AiRetryJob>();
             service.AddScoped<IReportTrackingService, ReportTrackingService>();
+            service.AddScoped<IReportQueryService, ReportQueryService>();
 
             #endregion
         }

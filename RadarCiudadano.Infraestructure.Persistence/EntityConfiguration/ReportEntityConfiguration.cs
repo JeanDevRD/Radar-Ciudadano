@@ -105,6 +105,11 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
             // a propósito (ej. un reporte de auditoría), usar
             // .IgnoreQueryFilters() explícitamente en esa consulta.
             builder.HasQueryFilter(r => !r.IsDeleted);
+
+            builder.HasOne<Incident>()
+                 .WithMany()
+                 .HasForeignKey(r => r.SuggestedIncidentId)
+                 .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

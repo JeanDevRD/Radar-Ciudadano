@@ -108,6 +108,7 @@ namespace RadarCiudadano.Core.Application.Services
             report.Keywords = result.Keywords;
             report.Status = ReportStatus.Open.ToString();
             report.LastModifiedDate = DateTime.UtcNow;
+            report.SuggestedIncidentId = result.SuggestedIncidentId;
 
             await reports.UpdateAsync(report, report.Id);
 

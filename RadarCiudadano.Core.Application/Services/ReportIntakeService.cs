@@ -105,6 +105,7 @@ namespace RadarCiudadano.Core.Application.Services
                 AreaId = ai.AreaId,
                 IncidentId = null,   // la IA solo sugiere; vincular es decisión del gestor (RN-06)
                 ExternalId = externalId,
+                SuggestedIncidentId = ai.SuggestedIncidentId,
                 Subject = subject,
                 SourceChannel = channel.ToString(),
                 OriginalComment = comment,
