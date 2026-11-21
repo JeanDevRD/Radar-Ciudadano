@@ -5,6 +5,11 @@
     Layout = "_LayoutInstitutional";
     ViewData["Title"] = $"Reporte {Model.TrackingCode}";
 
+    var nextStatuses = ReportStateMachine.NextFrom(Model.Status);
+    var canAssign = ReportStateMachine.CanAssign(Model.Status);
+    var assignAreas = ViewData["AssignAreas"] as List<SelectListItem> ?? [];
+    var assignees = ViewData["Assignees"] as List<SelectListItem> ?? [];
+
     var subject = !string.IsNullOrWhiteSpace(Model.Subject) ? Model.Subject : "Sin asunto";
     var keywords = (Model.Keywords ?? string.Empty)
         .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -281,6 +286,85 @@
     </div>
 
     <div class="col-lg-4">
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Cambiar estado</div>
+            <div class="console-card-body">
+                @if (nextStatuses.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">Este reporte está cerrado. Es un estado final.</p>
+                }
+                else
+                {
+                    <form asp-controller="Reports" asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label for="newStatus" class="form-label">Nuevo estado</label>
+                            <select id="newStatus" name="newStatus" class="form-select" required>
+                                <option value="">Selecciona un estado</option>
+                                @foreach (var s in nextStatuses)
+                                {
+                                    <option value="@s">@(Model.Status == "Resolved" && s == "InProgress" ? "Reabrir (En proceso)" : ReportLabels.Status(s))</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="observation" class="form-label">Observación</label>
+                            <textarea id="observation" name="observation" class="form-control" rows="3" maxlength="1000"></textarea>
+                            <p class="small text-body-secondary mt-1 mb-0">
+                                Opcional; obligatoria al reabrir un reporte resuelto. Es interna: el ciudadano no la ve.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Actualizar estado</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Asignación</div>
+            <div class="console-card-body">
+                @if (!canAssign)
+                {
+                    <p class="text-body-secondary mb-0">
+                        @(Model.Status == "PendingClassification"
+                            ? "Clasifica el reporte y pásalo a Abierto para poder asignarlo."
+                            : "Un reporte resuelto o cerrado ya no se puede asignar.")
+                    </p>
+                }
+                else
+                {
+                    <form asp-controller="Reports" asp-action="Assign" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label for="areaId" class="form-label">Área</label>
+                            <select id="areaId" name="areaId" class="form-select" required>
+                                <option value="">Selecciona un área</option>
+                                @foreach (var a in assignAreas)
+                                {
+                                    <option value="@a.Value" selected="@(Model.AreaId?.ToString() == a.Value)">@a.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="assignedUserId" class="form-label">Gestor (opcional)</label>
+                            <select id="assignedUserId" name="assignedUserId" class="form-select">
+                                <option value="">Sin gestor</option>
+                                @foreach (var u in assignees)
+                                {
+                                    <option value="@u.Value" selected="@(Model.AssignedUserId == u.Value)">@u.Text</option>
+                                }
+                            </select>
+                            <p class="small text-body-secondary mt-1 mb-0">El gestor recibe un correo con el enlace a este reporte.</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">@(Model.AreaId.HasValue ? "Reasignar" : "Asignar")</button>
+                    </form>
+                }
+            </div>
+        </div>
+
         <div class="console-card">
             <div class="console-card-header">Tiempos</div>
             <div class="console-card-body">

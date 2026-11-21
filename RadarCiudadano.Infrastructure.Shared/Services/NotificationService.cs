@@ -43,6 +43,18 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
                     + (string.IsNullOrWhiteSpace(areaName) ? "" : Para($"Área: <strong>{Enc(areaName)}</strong>"))
                     + Note("Ábrelo desde la consola de gestión.")));
 
+        public Task SendAssignmentAlertAsync(string toEmail, string managerName, string trackingCode, string? subject, string? priority, string? areaName, string detailUrl) =>
+           Send(toEmail, $"Nuevo reporte asignado: {trackingCode}",
+               Shell("Tienes un reporte asignado",
+                 Para($"Hola {Enc(managerName)}, se te asignó el siguiente reporte:")
+                 + CodeBox(trackingCode)
+                 + Para($"<strong>Asunto:</strong> {Enc(string.IsNullOrWhiteSpace(subject) ? "Sin asunto" : subject)}<br>"
+                 + $"<strong>Prioridad:</strong> {Enc(ReportLabels.Priority(priority))}"
+                 + (string.IsNullOrWhiteSpace(areaName) ? "" : $"<br><strong>Área:</strong> {Enc(areaName)}"))
+                 + Button("Ver reporte", detailUrl)));
+
+        private static string Button(string text, string url) =>
+            $"<p style='text-align:center;margin:24px 0 0'><a href='{WebUtility.HtmlEncode(url)}' style='display:inline-block;background:#0b4ea2;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold'>{Enc(text)}</a></p>";
         private Task Send(string to, string subject, string html) =>
             _emailService.SendEmailAsync(new EmailRequestDto { To = to, Subject = subject, HtmlBody = html });
 

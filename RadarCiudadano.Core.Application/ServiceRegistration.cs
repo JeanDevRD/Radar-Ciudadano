@@ -40,6 +40,7 @@ namespace RadarCiudadano.Core.Application
             service.AddHostedService<AiRetryJob>();
             service.AddScoped<IReportTrackingService, ReportTrackingService>();
             service.AddScoped<IReportQueryService, ReportQueryService>();
+            service.AddScoped<IReportWorkflowService, ReportWorkflowService>();
 
             #endregion
         }

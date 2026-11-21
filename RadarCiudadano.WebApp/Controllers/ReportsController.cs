@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using RadarCiudadano.Core.Application.DTOs.Report;
+using RadarCiudadano.Core.Application.DTOs.User;
 using RadarCiudadano.Core.Application.Helpers;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.ViewModels.Report;
@@ -19,17 +20,22 @@ namespace RadarCiudadano.WebApp.Controllers
         private readonly IReportQueryService _queryService;
         private readonly ICategoryService _categoryService;
         private readonly IAreaService _areaService;
+        private readonly IReportWorkflowService _workflowService;
+
+
 
         public ReportsController(
             IAccountServiceForWebApp accountService,
             IReportQueryService queryService,
             ICategoryService categoryService,
-            IAreaService areaService)
+            IAreaService areaService,
+            IReportWorkflowService workflowService)
         {
             _accountService = accountService;
             _queryService = queryService;
             _categoryService = categoryService;
             _areaService = areaService;
+            _workflowService = workflowService;
         }
 
         [HttpGet]
@@ -72,7 +78,6 @@ namespace RadarCiudadano.WebApp.Controllers
 
             return View(BuildViewModel(filter, result.Items, result.TotalCount, result.Page));
         }
-
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -82,14 +87,105 @@ namespace RadarCiudadano.WebApp.Controllers
                 return Forbid();
             }
 
-            var detail = await _queryService.GetDetailAsync(id, currentUser.InstitucionId.Value);
+            var institutionId = currentUser.InstitucionId.Value;
+
+            var detail = await _queryService.GetDetailAsync(id, institutionId);
             if (detail is null)
             {
                 TempData["Error"] = "El reporte no existe.";
                 return RedirectToAction(nameof(Index));
             }
 
+            ViewData["AssignAreas"] = (await _areaService.GetAllByInstitution(institutionId))
+                .Where(a => a.IsActive)
+                .Select(a => new SelectListItem(a.Name, a.Id.ToString()))
+                .ToList();
+
+            // Gestores y administradores activos de la institución (el MAP no tiene institución).
+            var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId, Status = true }, 1, 100);
+            ViewData["Assignees"] = users.Items
+                .OrderBy(u => u.Name)
+                .Select(u => new SelectListItem($"{u.Name} {u.LastName}".Trim(), u.Id))
+                .ToList();
+
             return View(detail);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Assign(int id, int? areaId, string? assignedUserId)
+        {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser?.InstitucionId is null)
+            {
+                return Forbid();
+            }
+
+            if (areaId is null)
+            {
+                TempData["Error"] = "Selecciona un área.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var result = await _workflowService.AssignAsync(
+                id,
+                new AssignReportDto
+                {
+                    AreaId = areaId.Value,
+                    AssignedUserId = assignedUserId,
+                    DetailUrl = Url.Action(nameof(Details), "Reports", new { id }, Request.Scheme)!
+                },
+                new ReportActorDto(currentUser.Id, currentUser.InstitucionId.Value, HttpContext.Connection.RemoteIpAddress?.ToString()));
+
+            if (result.NotFound)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (result.Success)
+            {
+                TempData["Success"] = "Asignación guardada.";
+            }
+            else
+            {
+                TempData["Error"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeStatus(int id, string newStatus, string? observation)
+        {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser?.InstitucionId is null)
+            {
+                return Forbid();
+            }
+
+            var result = await _workflowService.ChangeStatusAsync(
+                id,
+                new ChangeReportStatusDto { NewStatus = newStatus, Observation = observation },
+                new ReportActorDto(currentUser.Id, currentUser.InstitucionId.Value, HttpContext.Connection.RemoteIpAddress?.ToString()));
+
+            if (result.NotFound)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (result.Success)
+            {
+                TempData["Success"] = "Estado del reporte actualizado.";
+            }
+            else
+            {
+                TempData["Error"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         private async Task LoadFilterListsAsync(int institutionId)
