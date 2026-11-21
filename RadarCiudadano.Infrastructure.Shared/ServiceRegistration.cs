@@ -21,6 +21,9 @@ namespace RadarCiudadano.Infrastructure.Shared
             #region Services
             services.AddScoped<IEmailService, EmailService>();
             services.AddHttpClient<IAiProviderService, GeminiAIProviderService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.Configure<FileStorageSettings>(confi.GetSection("FileStorage"));
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
             // Cifrado de credenciales de las fuentes de ingesta.
             services.AddSingleton<ISecretProtector, SecretProtector>();
@@ -37,6 +40,7 @@ namespace RadarCiudadano.Infrastructure.Shared
             services.AddTransient<ISourceConnectionTester, YouTubeConnectionTester>();
             services.AddTransient<ISourceConnectionTester, FacebookConnectionTester>();
             services.AddTransient<ISourceConnectionTester, XConnectionTester>();
+
             #endregion
         }
     }

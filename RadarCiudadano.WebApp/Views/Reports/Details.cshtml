@@ -1,0 +1,385 @@
+﻿@using RadarCiudadano.Core.Application.DTOs.Report
+@using RadarCiudadano.Core.Application.Helpers
+@model ReportDetailDto
+@{
+    Layout = "_LayoutInstitutional";
+    ViewData["Title"] = $"Reporte {Model.TrackingCode}";
+
+    var nextStatuses = ReportStateMachine.NextFrom(Model.Status);
+    var canAssign = ReportStateMachine.CanAssign(Model.Status);
+    var assignAreas = ViewData["AssignAreas"] as List<SelectListItem> ?? [];
+    var assignees = ViewData["Assignees"] as List<SelectListItem> ?? [];
+
+    var subject = !string.IsNullOrWhiteSpace(Model.Subject) ? Model.Subject : "Sin asunto";
+    var keywords = (Model.Keywords ?? string.Empty)
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var responses = Model.History.Where(h => h.IsPublicResponse).ToList();
+
+    string Local(DateTime? utc) =>
+        utc.HasValue ? DominicanTime.ToLocal(utc.Value).ToString("dd/MM/yyyy HH:mm") : "—";
+
+    string Size(long? bytes) =>
+        bytes is null ? "" : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0.#} KB" : $"{bytes / 1024.0 / 1024.0:0.#} MB";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.TrackingCode</h1>
+        <p class="console-lead">@subject</p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge-soft @ReportLabels.StatusBadge(Model.Status)">@ReportLabels.Status(Model.Status)</span>
+        <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" asp-controller="Reports" asp-action="Index">
+            <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+            Volver al listado
+        </a>
+    </div>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Información general</div>
+            <div class="console-card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p class="detail-label">Código</p>
+                        <p class="detail-value">@Model.TrackingCode</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Fecha de registro</p>
+                        <p class="detail-value">@Local(Model.RegistrationDate)</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Institución</p>
+                        <p class="detail-value">@Model.InstitutionName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Fuente</p>
+                        <p class="detail-value">
+                            @ReportLabels.Source(Model.SourceChannel)
+                            @if (!string.IsNullOrWhiteSpace(Model.SourceUrl))
+                            {
+                                <a class="small ms-1" href="@Model.SourceUrl" target="_blank" rel="noopener noreferrer">Ver original</a>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Estado actual</p>
+                        <p class="detail-value"><span class="badge-soft @ReportLabels.StatusBadge(Model.Status)">@ReportLabels.Status(Model.Status)</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Área</p>
+                        <p class="detail-value">@(Model.AreaName ?? "Sin asignar")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Gestor asignado</p>
+                        <p class="detail-value">@(Model.AssignedUserName ?? "Sin asignar")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Correo de contacto</p>
+                        <p class="detail-value">
+                            @if (Model.IsAnonymous)
+                            {
+                                <span class="text-body-secondary">Reporte anónimo: el correo no se muestra</span>
+                            }
+                            else if (!string.IsNullOrWhiteSpace(Model.ContactEmail))
+                            {
+                                @Model.ContactEmail
+                            }
+                            else
+                            {
+                                <span class="text-body-secondary">No proporcionó correo</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="detail-label">Adjunto</p>
+                        <p class="detail-value">
+                            @if (Model.HasAttachment)
+                            {
+                                <a asp-controller="Attachments" asp-action="Download" asp-route-reportId="@Model.Id">@Model.AttachmentFileName</a>
+                                <span class="small text-body-secondary ms-1">@Size(Model.AttachmentSizeBytes)</span>
+                            }
+                            else
+                            {
+                                <span class="text-body-secondary">Sin adjunto</span>
+                            }
+                        </p>
+                    </div>
+                    @if (Model.IncidentId.HasValue)
+                    {
+                        <div class="col-md-6">
+                            <p class="detail-label">Incidente vinculado</p>
+                            <p class="detail-value">@Model.IncidentCode · @Model.IncidentTitle</p>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <p class="detail-label">Asunto</p>
+                        <p class="detail-value">@subject</p>
+                    </div>
+                    <div class="col-12">
+                        <p class="detail-label">Comentario original</p>
+                        <div class="comment-box">@Model.OriginalComment</div>
+                        <p class="small text-body-secondary mt-1 mb-0">Solo lectura: el comentario del ciudadano nunca se modifica.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Resultado del análisis de IA</div>
+            <div class="console-card-body">
+                @if (Model.Status == "PendingClassification")
+                {
+                    <div class="alert alert-warning" role="status">
+                        La IA no pudo clasificar este reporte al recibirlo. Se reintenta automáticamente cada 10 minutos.
+                    </div>
+                }
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <p class="detail-label">Categoría</p>
+                        <p class="detail-value">
+                            @if (Model.CategoryName is null)
+                            {
+                                <span class="badge-soft badge-soft-warning">Sin categoría</span>
+                            }
+                            else
+                            {
+                                @Model.CategoryName
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="detail-label">Prioridad</p>
+                        <p class="detail-value">
+                            @if (string.IsNullOrEmpty(Model.Priority))
+                            {
+                                <span class="text-body-secondary">—</span>
+                            }
+                            else
+                            {
+                                <span class="badge-soft @ReportLabels.PriorityBadge(Model.Priority)">@ReportLabels.Priority(Model.Priority)</span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="detail-label">Sentimiento</p>
+                        <p class="detail-value">
+                            @if (string.IsNullOrEmpty(Model.Sentiment))
+                            {
+                                <span class="text-body-secondary">—</span>
+                            }
+                            else
+                            {
+                                <span class="badge-soft @ReportLabels.SentimentBadge(Model.Sentiment)">@ReportLabels.Sentiment(Model.Sentiment)</span>
+                            }
+                        </p>
+                    </div>
+
+                    <div class="col-12">
+                        <p class="detail-label">Resumen</p>
+                        <p class="detail-value">@(string.IsNullOrWhiteSpace(Model.AiSummary) ? "—" : Model.AiSummary)</p>
+                    </div>
+
+                    <div class="col-12">
+                        <p class="detail-label">Palabras clave</p>
+                        @if (keywords.Length == 0)
+                        {
+                            <p class="detail-value">—</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var keyword in keywords)
+                                {
+                                    <span class="badge-soft badge-soft-muted">@keyword</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.CategoryName is null && Model.Status != "PendingClassification")
+                {
+                    <p class="small text-body-secondary mt-3 mb-0">Un reporte sin categoría no puede pasar a Resuelto hasta que se le asigne una.</p>
+                }
+
+                @if (Model.SuggestedIncidentId.HasValue && !Model.IncidentId.HasValue)
+                {
+                    <div class="alert alert-info mt-3 mb-0" role="status">
+                        La IA sugiere relacionar este reporte con el incidente
+                        <strong>@Model.SuggestedIncidentCode</strong> · @Model.SuggestedIncidentTitle.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Historial de cambios</div>
+            <div class="table-responsive">
+                <table class="table console-table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha y hora</th>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Acción</th>
+                            <th scope="col">Estado anterior</th>
+                            <th scope="col">Estado nuevo</th>
+                            <th scope="col">Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.History.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-body-secondary py-4">Todavía no hay cambios registrados.</td>
+                            </tr>
+                        }
+
+                        @foreach (var h in Model.History)
+                        {
+                            <tr>
+                                <td class="text-nowrap">@Local(h.Date)</td>
+                                <td>@h.UserName</td>
+                                <td>
+                                    @h.Action
+                                    @if (h.IsPublicResponse)
+                                    {
+                                        <span class="badge-soft badge-soft-primary ms-1">Respuesta pública</span>
+                                    }
+                                </td>
+                                <td>@ReportLabels.Status(h.PreviousStatus)</td>
+                                <td>@ReportLabels.Status(h.NewStatus)</td>
+                                <td style="max-width: 280px; overflow-wrap: anywhere;">@(string.IsNullOrWhiteSpace(h.Observations) ? "—" : h.Observations)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="console-card">
+            <div class="console-card-header">Respuestas emitidas</div>
+            <div class="console-card-body">
+                @if (responses.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">Todavía no se ha emitido ninguna respuesta al ciudadano.</p>
+                }
+                else
+                {
+                    <p class="small text-body-secondary">Estas respuestas también las ve el ciudadano al consultar su caso con el código.</p>
+                    foreach (var r in responses)
+                    {
+                        <div class="response-item">
+                            <p class="mb-1" style="white-space: pre-wrap; overflow-wrap: anywhere;">@r.Observations</p>
+                            <p class="small text-body-secondary mb-0">@r.UserName · @Local(r.Date)</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Cambiar estado</div>
+            <div class="console-card-body">
+                @if (nextStatuses.Count == 0)
+                {
+                    <p class="text-body-secondary mb-0">Este reporte está cerrado. Es un estado final.</p>
+                }
+                else
+                {
+                    <form asp-controller="Reports" asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label for="newStatus" class="form-label">Nuevo estado</label>
+                            <select id="newStatus" name="newStatus" class="form-select" required>
+                                <option value="">Selecciona un estado</option>
+                                @foreach (var s in nextStatuses)
+                                {
+                                    <option value="@s">@(Model.Status == "Resolved" && s == "InProgress" ? "Reabrir (En proceso)" : ReportLabels.Status(s))</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="observation" class="form-label">Observación</label>
+                            <textarea id="observation" name="observation" class="form-control" rows="3" maxlength="1000"></textarea>
+                            <p class="small text-body-secondary mt-1 mb-0">
+                                Opcional; obligatoria al reabrir un reporte resuelto. Es interna: el ciudadano no la ve.
+                            </p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Actualizar estado</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="console-card mb-4">
+            <div class="console-card-header">Asignación</div>
+            <div class="console-card-body">
+                @if (!canAssign)
+                {
+                    <p class="text-body-secondary mb-0">
+                        @(Model.Status == "PendingClassification"
+                            ? "Clasifica el reporte y pásalo a Abierto para poder asignarlo."
+                            : "Un reporte resuelto o cerrado ya no se puede asignar.")
+                    </p>
+                }
+                else
+                {
+                    <form asp-controller="Reports" asp-action="Assign" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label for="areaId" class="form-label">Área</label>
+                            <select id="areaId" name="areaId" class="form-select" required>
+                                <option value="">Selecciona un área</option>
+                                @foreach (var a in assignAreas)
+                                {
+                                    <option value="@a.Value" selected="@(Model.AreaId?.ToString() == a.Value)">@a.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="assignedUserId" class="form-label">Gestor (opcional)</label>
+                            <select id="assignedUserId" name="assignedUserId" class="form-select">
+                                <option value="">Sin gestor</option>
+                                @foreach (var u in assignees)
+                                {
+                                    <option value="@u.Value" selected="@(Model.AssignedUserId == u.Value)">@u.Text</option>
+                                }
+                            </select>
+                            <p class="small text-body-secondary mt-1 mb-0">El gestor recibe un correo con el enlace a este reporte.</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">@(Model.AreaId.HasValue ? "Reasignar" : "Asignar")</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <div class="console-card">
+            <div class="console-card-header">Tiempos</div>
+            <div class="console-card-body">
+                <p class="detail-label">Registrado</p>
+                <p class="detail-value mb-3">@Local(Model.RegistrationDate)</p>
+
+                <p class="detail-label">Primera respuesta</p>
+                <p class="detail-value mb-3">@(Model.FirstResponseDate.HasValue ? Local(Model.FirstResponseDate) : "Aún sin respuesta")</p>
+
+                <p class="detail-label">Última modificación</p>
+                <p class="detail-value mb-3">@Local(Model.LastModifiedDate)</p>
+
+                <p class="detail-label">Cierre</p>
+                <p class="detail-value mb-0">@(Model.ClosedDate.HasValue ? Local(Model.ClosedDate) : "Abierto")</p>
+            </div>
+        </div>
+    </div>
+</div>

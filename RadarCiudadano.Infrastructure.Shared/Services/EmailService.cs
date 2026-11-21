@@ -19,18 +19,31 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
             _logger = logger;
         }
 
+       
+
         public async Task SendEmailAsync(EmailRequestDto emailRequest)
         {
             try
             {
-                emailRequest.ToRange?.Add(emailRequest.To ?? "");
+                var recipients = (emailRequest.ToRange ?? [])
+                    .Append(emailRequest.To ?? string.Empty)
+                    .Where(r => !string.IsNullOrWhiteSpace(r))
+                    .Distinct()
+                    .ToList();
+
+                if (recipients.Count == 0)
+                {
+                    _logger.LogWarning("Se intentó enviar un correo sin destinatarios. Asunto: {Subject}", emailRequest.Subject);
+                    return;
+                }
+
                 MimeMessage email = new()
                 {
                     Sender = MailboxAddress.Parse(_mailSettings.EmailFrom),
                     Subject = emailRequest.Subject
                 };
 
-                foreach (var to in emailRequest.ToRange ?? [])
+                foreach (var to in recipients)
                 {
                     email.To.Add(MailboxAddress.Parse(to));
                 }

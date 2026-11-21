@@ -1,0 +1,49 @@
+﻿@{
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Reporte recibido";
+    var code = ViewData["TrackingCode"] as string;
+}
+
+<section class="gov-page-head">
+    <div class="container">
+        <div class="gov-page-head-inner">
+            <h1>¡Gracias! Hemos recibido tu reporte</h1>
+            <p>Tu caso ya está registrado y será revisado por la institución responsable.</p>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container" style="max-width: 680px;">
+        <div class="gov-card text-center">
+            <div class="gov-card-section">
+                <p class="small text-body-secondary mb-1">Tu código de seguimiento</p>
+                <p class="track-code mb-3" id="trackingCode">@code</p>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="copyCode">Copiar código</button>
+                <p class="small text-body-secondary mt-3 mb-0">
+                    Guárdalo: es la única forma de consultar tu caso. Si dejaste tu correo, también te lo enviamos ahí.
+                </p>
+            </div>
+            <div class="gov-card-footer justify-content-center">
+                <a class="btn btn-primary" asp-controller="Public" asp-action="Track">Consultar mi caso</a>
+                <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var button = document.getElementById('copyCode');
+            var code = document.getElementById('trackingCode');
+            if (!button || !code || !navigator.clipboard) { if (button) { button.hidden = true; } return; }
+
+            button.addEventListener('click', function () {
+                navigator.clipboard.writeText(code.textContent.trim()).then(function () {
+                    button.textContent = 'Código copiado';
+                });
+            });
+        })();
+    </script>
+}

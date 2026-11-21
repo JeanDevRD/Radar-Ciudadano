@@ -36,6 +36,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
 
             builder.Property(rh => rh.IsPublicResponse)
                 .IsRequired();
+
+            builder.HasQueryFilter(rh => !rh.Report!.IsDeleted);
         }
     }
 }

@@ -100,6 +100,13 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(saveVM);
             }
 
+            var currentUser = await _accountService.GetCurrentUserAsync();
+
+            if (User.IsInRole("Administrator") && currentUser?.InstitucionId != null)
+            {
+                saveVM.InstitucionId = currentUser.InstitucionId;
+            }
+
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
 
             var tempId = Guid.NewGuid().ToString();
@@ -116,9 +123,9 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(saveVM);
                 }
 
-                if (saveVM.PhotoFile.Length > 1_048_576)
+                if (saveVM.PhotoFile.Length > 5_242_880)
                 {
-                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
+                    ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 5 MB.");
                     await LoadInstitutionsAsync(onlyActive: true);
                     return View(saveVM);
                 }
@@ -158,7 +165,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 return View(saveVM);
             }
 
-            await _audit.LogAsync("Creación de usuario", "User", saveDto.Id.ToString(), $"Nombre de usuario: {saveDto.UserName}");
+            await _audit.LogAsync("Creación de usuario", "User", result.Id, $"Nombre de usuario: {saveDto.UserName}");
             TempData["SuccessMessage"] = "Usuario creado exitosamente.";
             return RedirectToAction("Index");
         }
