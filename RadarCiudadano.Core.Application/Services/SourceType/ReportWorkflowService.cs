@@ -12,11 +12,14 @@ namespace RadarCiudadano.Core.Application.Services
     public class ReportWorkflowService : IReportWorkflowService
     {
         private const int MaxObservationLength = 1000;   // ReportHistory.Observations
+        private const int MinResponseLength = 10;
+        private const int MaxResponseLength = 2000;
 
         private readonly IReportRepository _reports;
         private readonly IReportHistoryRepository _histories;
         private readonly IInstitutionService _institutions;
         private readonly IAreaService _areas;
+        private readonly ICategoryService _categories;
         private readonly IAccountServiceForWebApp _accounts;
         private readonly INotificationService _notifications;
         private readonly IAuditLogService _audit;
@@ -27,6 +30,7 @@ namespace RadarCiudadano.Core.Application.Services
             IReportHistoryRepository histories,
             IInstitutionService institutions,
             IAreaService areas,
+            ICategoryService categories,
             IAccountServiceForWebApp accounts,
             INotificationService notifications,
             IAuditLogService audit,
@@ -36,6 +40,7 @@ namespace RadarCiudadano.Core.Application.Services
             _histories = histories;
             _institutions = institutions;
             _areas = areas;
+            _categories = categories;
             _accounts = accounts;
             _notifications = notifications;
             _audit = audit;
@@ -245,6 +250,192 @@ namespace RadarCiudadano.Core.Application.Services
 
             await TryAuditAsync("Asignación de reporte", report,
                 $"Código: {report.TrackingCode}, Área: {area.Name}, Gestor: {(assignee is null ? "Sin asignar" : FullName(assignee))}", actor);
+
+            return ReportWorkflowResult.Ok();
+        }
+
+        public async Task<ReportWorkflowResult> AddResponseAsync(int reportId, AddReportResponseDto request, ReportActorDto actor)
+        {
+            var report = await _reports.GetByIdAsync(reportId);
+
+            if (report is null || report.IsDeleted || report.InstitutionId != actor.InstitutionId)
+            {
+                return ReportWorkflowResult.Missing();
+            }
+
+            if (report.Status == nameof(ReportStatus.Closed))
+            {
+                return ReportWorkflowResult.Fail("Un reporte cerrado ya no admite respuestas.");
+            }
+
+            var message = request.Message?.Trim();
+            if (string.IsNullOrEmpty(message) || message.Length < MinResponseLength)
+            {
+                return ReportWorkflowResult.Fail($"La respuesta debe tener al menos {MinResponseLength} caracteres.");
+            }
+
+            if (message.Length > MaxResponseLength)
+            {
+                return ReportWorkflowResult.Fail($"La respuesta no puede pasar de {MaxResponseLength} caracteres.");
+            }
+
+            var now = DateTime.UtcNow;
+
+            report.FirstResponseDate ??= now;   // la primera respuesta fija el SLA
+            report.LastModifiedDate = now;
+
+            // Mismo estado antes y después: no aparece como avance en la línea de tiempo pública.
+            report.ReportHistories.Add(new ReportHistory
+            {
+                Id = 0,
+                ReportId = report.Id,
+                UserId = actor.UserId,
+                ReportDate = now,
+                ActionPerformed = "Respuesta al ciudadano",
+                PreviousStatus = report.Status,
+                NewStatus = report.Status,
+                Observations = message,
+                IpAddress = actor.IpAddress,
+                IsPublicResponse = true
+            });
+
+            await _reports.UpdateAsync(report, report.Id);
+
+            var emailRequested = request.SendEmail && !string.IsNullOrWhiteSpace(report.ContactEmail);
+            if (emailRequested)
+            {
+                try
+                {
+                    var institution = await _institutions.GetDtoById(report.InstitutionId);
+                    await _notifications.SendReportResponseAsync(
+                        report.ContactEmail!, report.TrackingCode, institution?.Name ?? "la institución", message);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "No se pudo enviar la respuesta del reporte {TrackingCode}.", report.TrackingCode);
+                }
+            }
+
+            // El mensaje no va a la auditoría: puede contener datos personales.
+            await TryAuditAsync("Respuesta a ciudadano", report,
+                $"Código: {report.TrackingCode}, Correo: {(emailRequested ? "Sí" : "No")}", actor);
+
+            return ReportWorkflowResult.Ok();
+        }
+
+        public async Task<ReportWorkflowResult> UpdateAiMetadataAsync(int reportId, UpdateAiMetadataDto request, ReportActorDto actor)
+        {
+            var report = await _reports.GetByIdAsync(reportId);
+
+            if (report is null || report.IsDeleted || report.InstitutionId != actor.InstitutionId)
+            {
+                return ReportWorkflowResult.Missing();
+            }
+
+            if (report.Status == nameof(ReportStatus.Closed))
+            {
+                return ReportWorkflowResult.Fail("Un reporte cerrado ya no se puede modificar.");
+            }
+
+            if (request.CategoryId is null)
+            {
+                return ReportWorkflowResult.Fail("Selecciona una categoría.");
+            }
+
+            if (!Enum.TryParse<Priority>(request.Priority, out var priority) || !Enum.IsDefined(priority))
+            {
+                return ReportWorkflowResult.Fail("La prioridad indicada no es válida.");
+            }
+
+            // La categoría debe ser de la misma institución (RN-07) y estar activa;
+            // se permite conservar la actual aunque ya esté inactiva.
+            var category = await _categories.GetDtoById(request.CategoryId.Value);
+            if (category is null
+                || category.InstitutionId != actor.InstitutionId
+                || (!category.IsActive && category.Id != report.CategoryId))
+            {
+                return ReportWorkflowResult.Fail("Selecciona una categoría activa de tu institución.");
+            }
+
+            var newPriority = priority.ToString();
+            var categoryChanged = report.CategoryId != category.Id;
+            var priorityChanged = report.Priority != newPriority;
+
+            if (!categoryChanged && !priorityChanged)
+            {
+                return ReportWorkflowResult.Fail("No hay cambios que guardar.");
+            }
+
+            string? previousCategoryName = null;
+            if (report.CategoryId is int previousCategoryId)
+            {
+                previousCategoryName = (await _categories.GetDtoById(previousCategoryId))?.Name;
+            }
+
+            var parts = new List<string>();
+            if (categoryChanged)
+            {
+                parts.Add($"Categoría: {previousCategoryName ?? "Sin categoría"} → {category.Name}.");
+            }
+            if (priorityChanged)
+            {
+                parts.Add($"Prioridad: {ReportLabels.Priority(report.Priority)} → {ReportLabels.Priority(newPriority)}.");
+            }
+
+            var now = DateTime.UtcNow;
+            var previousStatus = report.Status;
+
+            // Clasificación manual: un reporte pendiente pasa a Abierto al recibir categoría.
+            var movesToOpen = previousStatus == nameof(ReportStatus.PendingClassification);
+
+            report.CategoryId = category.Id;
+            report.Priority = newPriority;
+            report.LastModifiedDate = now;
+
+            if (movesToOpen)
+            {
+                report.Status = ReportStatus.Open.ToString();
+            }
+
+            // RN-04 / RN-05: valor anterior y nuevo quedan en el historial.
+            report.ReportHistories.Add(new ReportHistory
+            {
+                Id = 0,
+                ReportId = report.Id,
+                UserId = actor.UserId,
+                ReportDate = now,
+                ActionPerformed = movesToOpen ? "Clasificación manual" : "Edición de categoría o prioridad",
+                PreviousStatus = previousStatus,
+                NewStatus = report.Status,
+                Observations = string.Join(" ", parts),
+                IpAddress = actor.IpAddress,
+                IsPublicResponse = false
+            });
+
+            await _reports.UpdateAsync(report, report.Id);
+
+            await TryAuditAsync("Edición de metadatos de reporte", report,
+                $"Código: {report.TrackingCode}, {string.Join(" ", parts)}", actor);
+
+            return ReportWorkflowResult.Ok();
+        }
+
+        public async Task<ReportWorkflowResult> DeleteAsync(int reportId, ReportActorDto actor)
+        {
+            var report = await _reports.GetByIdAsync(reportId);
+
+            if (report is null || report.IsDeleted || report.InstitutionId != actor.InstitutionId)
+            {
+                return ReportWorkflowResult.Missing();
+            }
+
+            // Borrado lógico: el comentario original no se toca (RN-03).
+            report.IsDeleted = true;
+            report.LastModifiedDate = DateTime.UtcNow;
+
+            await _reports.UpdateAsync(report, report.Id);
+
+            await TryAuditAsync("Borrado lógico de reporte", report, $"Código: {report.TrackingCode}", actor);
 
             return ReportWorkflowResult.Ok();
         }

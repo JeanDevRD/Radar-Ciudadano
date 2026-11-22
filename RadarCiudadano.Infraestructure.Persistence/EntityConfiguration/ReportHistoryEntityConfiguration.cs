@@ -27,7 +27,7 @@ namespace RadarCiudadano.Infraestructure.Persistence.EntityConfiguration
             builder.Property(rh => rh.NewStatus);
 
             builder.Property(rh => rh.Observations)
-                .HasMaxLength(1000);
+                .HasMaxLength(2000);
 
             builder.HasIndex(rh => rh.ReportId);
 
