@@ -28,7 +28,7 @@
 
     if (photoInput && preview) {
         var originalPreview = preview.innerHTML;
-        var maxBytes = 1048576; // 1 MB, igual que el controlador
+        var maxBytes = 5242880; // 5 MB, igual que el controlador
         var validExt = /\.(jpe?g|png)$/i;
 
         photoInput.addEventListener('change', function () {
@@ -50,7 +50,7 @@
             if (file.size > maxBytes) {
                 photoInput.value = '';
                 preview.innerHTML = originalPreview;
-                if (photoError) { photoError.textContent = 'La foto no puede pasar de 1 MB.'; }
+                if (photoError) { photoError.textContent = 'La foto no puede pasar de 5 MB.'; }
                 return;
             }
 

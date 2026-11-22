@@ -123,19 +123,7 @@ namespace RadarCiudadano.WebApp.Controllers
             return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> ConfirmEmail(string userId, string token)
-        {
-
-            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
-            {
-                TempData["Error"] = "El enlace de confirmación es inválido.";
-                return RedirectToAction("Index");
-            }
-
-            var confirmed = await _accountService.ConfirmAccountAsync(userId, token);
-
-            return View(confirmed);
-        }
+        
 
         [HttpGet]
         [AllowAnonymous]
@@ -172,7 +160,7 @@ namespace RadarCiudadano.WebApp.Controllers
 
                 return View();
             }
-            TempData["Success"] = "Se ha enviado un correo electrónico con instrucciones para restablecer la contraseña.";
+            TempData["Success"] = "Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.";
 
             return RedirectToAction("Index");
 

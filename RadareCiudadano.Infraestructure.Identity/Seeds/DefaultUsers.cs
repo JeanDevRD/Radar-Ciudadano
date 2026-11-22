@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using RadarCiudadano.Core.Domain.Enums;
 using RadarCiudadano.Infraestructure.Identity.Entities;
 using System;
@@ -9,9 +10,12 @@ namespace RadareCiudadano.Infraestructure.Identity.Seeds
 {
     public class DefaultUsers
     {
-        public static async Task SeedAsync(UserManager<AppUser> userManager)
+        public static async Task SeedAsync(UserManager<AppUser> userManager, IConfiguration config)
         {
             var mapAdminEmail = "admin@map.gob.do";
+
+            var password = config["Seed:MapAdminPassword"]
+        ?? throw new InvalidOperationException("Falta Seed:MapAdminPassword (user-secrets o variable de entorno).");
 
             var existingUser = await userManager.FindByEmailAsync(mapAdminEmail);
             if (existingUser != null) return;
@@ -28,7 +32,7 @@ namespace RadareCiudadano.Infraestructure.Identity.Seeds
                 
             };
 
-            var result = await userManager.CreateAsync(mapAdmin, "Cambiar123!*");
+            var result = await userManager.CreateAsync(mapAdmin, password);
 
             if (result.Succeeded)
             {
