@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.RateLimiting;
 using RadarCiudadano.Core.Application.DTOs.Report;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
@@ -33,6 +34,7 @@ namespace RadarCiudadano.WebApp.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("public")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Report(SaveReportViewModel model)
         {
@@ -134,6 +136,7 @@ namespace RadarCiudadano.WebApp.Controllers
             return View(new TrackReportViewModel());
         }
 
+        [EnableRateLimiting("public")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Track(TrackReportViewModel model)

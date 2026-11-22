@@ -46,7 +46,11 @@ namespace RadarCiudadano.Infraestructure.Persistence.Repositories
                .Include(r => r.ReportHistories)
                .AsNoTracking()
                .FirstOrDefaultAsync(r => r.Id == id);
+
+        public override Task<Report?> GetByIdAsync(int id) =>
+    _context.Reports.FirstOrDefaultAsync(r => r.Id == id);
     }
+
 
 
 }

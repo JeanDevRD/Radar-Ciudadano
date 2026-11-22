@@ -102,9 +102,19 @@ namespace RadarCiudadano.WebApp.Controllers
 
             var currentUser = await _accountService.GetCurrentUserAsync();
 
-            if (User.IsInRole("Administrator") && currentUser?.InstitucionId != null)
+            if (currentUser is null) return Forbid();
+
+            if (User.IsInRole("Administrator"))
             {
+                if (currentUser.InstitucionId is null) return Forbid();
                 saveVM.InstitucionId = currentUser.InstitucionId;
+                saveVM.Role = nameof(Role.Manager);          // el admin solo crea gestores
+            }
+            else if (saveVM.Role != nameof(Role.Administrator))
+            {
+                ModelState.AddModelError(nameof(saveVM.Role), "El MAP solo crea administradores institucionales.");
+                await LoadInstitutionsAsync(onlyActive: true);
+                return View(saveVM);
             }
 
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
@@ -183,6 +193,13 @@ namespace RadarCiudadano.WebApp.Controllers
                 TempData["ErrorMessage"] = "Usuario no encontrado.";
                 return RedirectToAction("Index");
             }
+
+            if (!await CanManageAsync(userDto))
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+
             var saveUserViewModel = _mapper.Map<SaveUserViewModel>(userDto);
 
             await LoadInstitutionsAsync(onlyActive: true);
@@ -209,7 +226,28 @@ namespace RadarCiudadano.WebApp.Controllers
                 return RedirectToAction("Index");
             }
 
+            if (!await CanManageAsync(userDto))
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+
             var saveDto = _mapper.Map<SaveUserDto>(saveVM);
+            saveDto.Id = id;                    // nunca el hidden del form
+            saveDto.Password = string.Empty;    // aquí no se cambia contraseña
+            saveDto.PhotoUrl = userDto.PhotoUrl;
+
+            if (!User.IsInRole("Map"))
+            {
+                saveDto.Role = userDto.Role;                    // admin no cambia rol ni institución
+                saveDto.InstitucionId = userDto.InstitucionId;
+            }
+            else if (saveDto.Role != userDto.Role && saveDto.Role is nameof(Role.Map) or nameof(Role.Citizen))
+            {
+                TempData["ErrorMessage"] = "Rol no permitido.";
+                await LoadInstitutionsAsync(onlyActive: true);
+                return View(saveVM);
+            }
 
             saveDto.PhotoUrl = userDto.PhotoUrl;
 
@@ -225,7 +263,7 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(saveVM);
                 }
 
-                if (saveVM.PhotoFile.Length > 1_048_576)
+                if (saveVM.PhotoFile.Length > 5_242_880)
                 {
                     ModelState.AddModelError(nameof(saveVM.PhotoFile), "La foto no puede pasar de 1 MB.");
                     await LoadInstitutionsAsync(onlyActive: true); 
@@ -261,7 +299,20 @@ namespace RadarCiudadano.WebApp.Controllers
 
             var userDto = await _accountService.GetUserById(id);
 
+            var me = await _accountService.GetCurrentUserAsync();
+            if (me?.Id == id)
+            {
+                TempData["ErrorMessage"] = "No puedes desactivar tu propia cuenta.";
+                return RedirectToAction("Index");
+            }
+
             if (userDto == null)
+            {
+                TempData["ErrorMessage"] = "Usuario no encontrado.";
+                return RedirectToAction("Index");
+            }
+
+            if (!await CanManageAsync(userDto))
             {
                 TempData["ErrorMessage"] = "Usuario no encontrado.";
                 return RedirectToAction("Index");
@@ -279,6 +330,16 @@ namespace RadarCiudadano.WebApp.Controllers
             await _audit.LogAsync("Cambio de estado de usuario", "User", updatedUserDto.Id.ToString(), $"Nombre de usuario: {updatedUserDto.UserName}, Estado: {(updatedUserDto.Status ? "Activo" : "Inactivo")}");
             return RedirectToAction("Index");
 
+        }
+
+        // Helper
+        private async Task<bool> CanManageAsync(UserDto target)
+        {
+            if (User.IsInRole("Map")) return true;
+            var me = await _accountService.GetCurrentUserAsync();
+            return me?.InstitucionId is not null
+                && target.InstitucionId == me.InstitucionId
+                && (target.Id == me.Id || target.Role == nameof(Role.Manager));
         }
 
 

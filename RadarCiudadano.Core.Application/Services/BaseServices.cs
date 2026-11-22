@@ -128,22 +128,7 @@ namespace RadarCiudadano.Core.Application.Services
             }
         }
 
-        public async Task<List<TDto>> GetAllQuery()
-        {
-            try
-            {
-                var entities = _repository.GetAllQueryAsync();
-                if (entities == null)
-                {
-                    return new List<TDto>();
-                }
-                return mapper.Map<List<TDto>>(entities);
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error in GetAllQuery: {ex.Message}");
-            }
-        }
+        public Task<List<TDto>> GetAllQuery() => GetAllListDto();
 
         public async Task<List<TDto>> GetAllQueryWithInclude(List<string> properties)
         {

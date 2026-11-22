@@ -109,11 +109,13 @@ namespace RadareCiudadano.Infraestructure.Identity
 
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = services.GetRequiredService<UserManager<AppUser>>();
+            // ServiceRegistrations.RunIdentitySeedAsync
+            var config = services.GetRequiredService<IConfiguration>();
 
             // OJO: la clase se llama "DefaulRoles" (sin la segunda "t") — typo
             // ya existente en el repo; se deja igual para que compile.
             await DefaultRoles.SeedAsync(roleManager);
-            await DefaultUsers.SeedAsync(userManager);
+            await DefaultUsers.SeedAsync(userManager, config);
         }
     }
 }

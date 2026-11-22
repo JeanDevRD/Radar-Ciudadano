@@ -78,9 +78,9 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(model);
                 }
 
-                if (model.LogoFile.Length > 1_048_576)
+                if (model.LogoFile.Length > 5_242_880)
                 {
-                    ModelState.AddModelError(nameof(model.LogoFile), "La foto no puede pasar de 1 MB.");
+                    ModelState.AddModelError(nameof(model.LogoFile), "La foto no puede pasar de 5 MB.");
                     return View(model);
                 }
 
@@ -182,7 +182,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 Name = model.Name,
                 Acronym = model.Acronym,
                 IsActive = modelDto.IsActive,
-                RegistrationDate = DateTime.UtcNow,
+                RegistrationDate = modelDto.RegistrationDate,
                 LogoUrl = modelDto.LogoUrl
             };
 
@@ -197,9 +197,9 @@ namespace RadarCiudadano.WebApp.Controllers
                     return View(model);
                 }
 
-                if (model.LogoFile.Length > 1_048_576)
+                if (model.LogoFile.Length > 5_242_880)
                 {
-                    ModelState.AddModelError(nameof(model.LogoFile), "La foto no puede pasar de 1 MB.");
+                    ModelState.AddModelError(nameof(model.LogoFile), "La foto no puede pasar de 5 MB.");
                     return View(model);
                 }
 
