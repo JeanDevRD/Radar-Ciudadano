@@ -22,6 +22,8 @@ namespace RadarCiudadano.Core.Application.DTOs.Report
         public int? IncidentId { get; set; }
         public IncidentDto? Incident { get; set; }
 
+        public int? SuggestedIncidentId { get; set; }
+
         public string? ExternalId { get; set; }
         public string? Subject { get; set; }
         public required string SourceChannel { get; set; }

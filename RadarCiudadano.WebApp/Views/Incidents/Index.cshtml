@@ -1,0 +1,122 @@
+@using RadarCiudadano.Core.Application.Helpers
+@using RadarCiudadano.Core.Application.ViewModels.Incident
+@model IncidentIndexViewModel
+@{
+    Layout = "_LayoutInstitutional";
+    ViewData["Title"] = "Incidentes";
+
+    var incidents = Model.Incidents;
+    var filter = Model.Filter;
+    var hasFilters = !string.IsNullOrWhiteSpace(filter.Status) || !string.IsNullOrWhiteSpace(filter.SearchTerm);
+    var rangeStart = incidents.TotalCount == 0 ? 0 : (incidents.Page - 1) * incidents.PageSize + 1;
+    var rangeEnd = Math.Min(incidents.Page * incidents.PageSize, incidents.TotalCount);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Incidentes</h1>
+        <p class="console-lead">Hechos que agrupan varios reportes ciudadanos de tu institución.</p>
+    </div>
+    <a class="btn btn-primary d-inline-flex align-items-center gap-2" asp-controller="Incidents" asp-action="Create">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-plus" /></svg>
+        Nuevo incidente
+    </a>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<form method="get" asp-controller="Incidents" asp-action="Index" class="console-card filter-bar" role="search">
+    <div class="row g-3 align-items-end">
+        <div class="col-lg-5 col-md-7">
+            <label for="SearchTerm" class="form-label">Buscar</label>
+            <input id="SearchTerm" name="SearchTerm" type="search" class="form-control"
+                   value="@filter.SearchTerm" placeholder="Código o título" autocomplete="off" />
+        </div>
+        <div class="col-lg-3 col-md-5">
+            <label for="Status" class="form-label">Estado</label>
+            <select id="Status" name="Status" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var option in IncidentLabels.StatusOptions)
+                {
+                    <option value="@option.Value" selected="@(filter.Status == option.Value)">@option.Label</option>
+                }
+            </select>
+        </div>
+        <div class="col-lg-auto col-md-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-search" /></svg>
+                Filtrar
+            </button>
+            @if (hasFilters)
+            {
+                <a class="btn btn-outline-secondary" asp-controller="Incidents" asp-action="Index">Limpiar</a>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="console-card">
+    <div class="table-responsive">
+        <table class="table console-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Título</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Apertura</th>
+                    <th scope="col">Cierre</th>
+                    <th scope="col" class="text-end">Reportes</th>
+                    <th scope="col" class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (incidents.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-body-secondary py-5">
+                            @if (hasFilters)
+                            {
+                                <span>Ningún incidente coincide con los filtros. </span>
+                                <a asp-controller="Incidents" asp-action="Index">Quitar filtros</a>
+                            }
+                            else
+                            {
+                                <span>Todavía no hay incidentes. </span>
+                                <a asp-controller="Incidents" asp-action="Create">Crea el primero</a>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var i in incidents.Items)
+                {
+                    <tr>
+                        <td class="text-nowrap"><span class="user-cell-name">@i.IncidentCode</span></td>
+                        <td style="max-width: 360px;"><span class="d-inline-block text-truncate w-100" title="@i.Title">@i.Title</span></td>
+                        <td><span class="badge-soft @IncidentLabels.StatusBadge(i.Status)">@IncidentLabels.Status(i.Status)</span></td>
+                        <td class="text-nowrap">@DominicanTime.ToLocal(i.OpeningDate).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-nowrap">@(i.ClosingDate.HasValue ? DominicanTime.ToLocal(i.ClosingDate.Value).ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                        <td class="text-end">@i.ReportCount</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-controller="Incidents" asp-action="Details" asp-route-id="@i.Id">Ver detalle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="console-card-footer">
+        <span class="small text-body-secondary">
+            @if (incidents.TotalCount == 0)
+            {
+                <text>Sin resultados</text>
+            }
+            else
+            {
+                <text>Mostrando @rangeStart–@rangeEnd de @incidents.TotalCount</text>
+            }
+        </span>
+        <partial name="_Pagination" model="(incidents.Page, incidents.TotalPages)" />
+    </div>
+</div>

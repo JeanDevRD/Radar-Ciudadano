@@ -16,7 +16,7 @@ namespace RadarCiudadano.Core.Domain.Entities
 
         public int? IncidentId { get; set; }
         public Incident? Incident { get; set; }
-
+        public int? SuggestedIncidentId { get; set; }
         public string? ExternalId { get; set; }
         public string? Subject { get; set; }
         public required string SourceChannel { get; set; }

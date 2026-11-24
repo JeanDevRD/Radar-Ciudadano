@@ -416,6 +416,11 @@
     background: #eee8fa;
 }
 
+.badge-soft-danger {
+    color: #8a1f2b;
+    background: #fbe7e9;
+}
+
 /* Filtros */
 
 .filter-bar {
@@ -455,6 +460,35 @@
     .photo-panel .avatar {
         margin: 0 auto 1rem;
     }
+
+/* Detalle de reporte */
+
+.detail-label {
+    margin-bottom: .15rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+
+.detail-value {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.comment-box {
+    padding: 1rem 1.1rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    background: #f8f9fc;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+}
+
+.response-item + .response-item {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bs-border-color);
+}
 
 /* ---------- Pantallas medianas y pequeñas ---------- */
 

@@ -303,6 +303,9 @@ namespace RadarCiudadano.Infraestructure.Persistence.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
+                    b.Property<int?>("SuggestedIncidentId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("TrackingCode")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -317,6 +320,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.Migrations
                     b.HasIndex("IncidentId");
 
                     b.HasIndex("InstitutionId");
+
+                    b.HasIndex("SuggestedIncidentId");
 
                     b.HasIndex("TrackingCode")
                         .IsUnique();
@@ -348,8 +353,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Observations")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<string>("PreviousStatus")
                         .HasColumnType("text");
@@ -465,6 +470,11 @@ namespace RadarCiudadano.Infraestructure.Persistence.Migrations
                         .HasForeignKey("InstitutionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("RadarCiudadano.Core.Domain.Entities.Incident", null)
+                        .WithMany()
+                        .HasForeignKey("SuggestedIncidentId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Area");
 

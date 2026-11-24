@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
+using RadarCiudadano.Core.Application.Services.AiPrompt;
+using RadarCiudadano.Core.Application.Services.Ingestion;
 using RadarCiudadano.Core.Application.Services.SourceType;
 
 namespace RadarCiudadano.Core.Application
@@ -30,6 +32,20 @@ namespace RadarCiudadano.Core.Application
             service.AddSingleton<ISourceTypeCatalog, SourceTypeCatalog>();
             service.AddScoped<ISourceParametersSerializer, SourceParametersSerializer>();
             service.AddScoped<ISourceInputValidator, SourceInputValidator>();
+            service.AddSingleton<IPromptBuilder, PromptBuilder>();
+            service.AddScoped<IAiClassifier, AiClassifier>();
+            service.AddScoped<ITrackingCodeGenerator, TrackingCodeGenerator>();
+            service.AddScoped<IReportIntakeService, ReportIntakeService>();
+            service.AddScoped<IIncidentQuery, IncidentQuery>();
+            service.AddScoped<IAiClassificationContextFactory, AiClassificationContextFactory>();
+            service.AddHostedService<AiRetryJob>();
+            service.AddScoped<IReportTrackingService, ReportTrackingService>();
+            service.AddScoped<IReportQueryService, ReportQueryService>();
+            service.AddScoped<IReportWorkflowService, ReportWorkflowService>();
+            service.AddScoped<IIncidentWorkflowService, IncidentWorkflowService>();
+            service.AddScoped<IIncidentQueryService, IncidentQueryService>();
+            service.AddScoped<ISourceIngestionService, SourceIngestionService>();
+            service.AddHostedService<SourceIngestionJob>();
             service.AddScoped<IDashboardService, DashboardService>();
 
             #endregion

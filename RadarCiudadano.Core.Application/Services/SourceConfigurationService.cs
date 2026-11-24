@@ -31,6 +31,7 @@ namespace RadarCiudadano.Core.Application.Services
             _serializer = serializer;
             _validator = validator;
             _testers = testers;
+            _mapper = mapper;
         }
 
         public async Task<List<SourceConfigurationDto>> GetAllQueryWithInclude()

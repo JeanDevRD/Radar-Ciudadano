@@ -2,8 +2,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
+using RadarCiudadano.Core.Application.Services.Ingestion;
 using RadarCiudadano.Core.Domain.Settings;
 using RadarCiudadano.Infrastructure.Shared.Services;
+using RadarCiudadano.Infrastructure.Shared.Services.Ingestion;
 using RadarCiudadano.Infrastructure.Shared.Services.SourceTesters;
 
 namespace RadarCiudadano.Infrastructure.Shared
@@ -21,6 +23,9 @@ namespace RadarCiudadano.Infrastructure.Shared
             #region Services
             services.AddScoped<IEmailService, EmailService>();
             services.AddHttpClient<IAiProviderService, GeminiAIProviderService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.Configure<FileStorageSettings>(confi.GetSection("FileStorage"));
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
             // Cifrado de credenciales de las fuentes de ingesta.
             services.AddSingleton<ISecretProtector, SecretProtector>();
@@ -37,6 +42,17 @@ namespace RadarCiudadano.Infrastructure.Shared
             services.AddTransient<ISourceConnectionTester, YouTubeConnectionTester>();
             services.AddTransient<ISourceConnectionTester, FacebookConnectionTester>();
             services.AddTransient<ISourceConnectionTester, XConnectionTester>();
+
+            // Ingesta automática (Módulo 4)
+            services.AddTransient<ISourceReader, ImapSourceReader>();
+            services.AddTransient<ISourceReader, RssSourceReader>();
+            services.AddTransient<YouTubeConnector>();
+            services.AddTransient<FacebookConnector>();
+            services.AddTransient<XConnector>();
+            services.AddTransient<ISourceReader>(sp => new SocialSourceReader(sp.GetRequiredService<YouTubeConnector>()));
+            services.AddTransient<ISourceReader>(sp => new SocialSourceReader(sp.GetRequiredService<FacebookConnector>()));
+            services.AddTransient<ISourceReader>(sp => new SocialSourceReader(sp.GetRequiredService<XConnector>()));
+
             #endregion
         }
     }

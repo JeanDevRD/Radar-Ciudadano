@@ -260,9 +260,17 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             if (!string.IsNullOrWhiteSpace(saveDto.Role) &&
                 Enum.TryParse<Role>(saveDto.Role, true, out var newRole))
             {
+                var targetRole = newRole.ToString();
                 var currentRoles = await _userManager.GetRolesAsync(user);
-                await _userManager.RemoveFromRolesAsync(user, currentRoles);
-                await _userManager.AddToRoleAsync(user, newRole.ToString());
+                if (!currentRoles.Contains(targetRole))
+                {
+                    var addResult = await _userManager.AddToRoleAsync(user, targetRole);
+                    if (addResult.Succeeded)
+                    {
+                        var rolesToRemove = currentRoles.Where(r => r != targetRole);
+                        await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                    }
+                }
             }
 
             var rolesList = await _userManager.GetRolesAsync(user);
@@ -281,18 +289,15 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
         {
             UserResponseDto response = new() { HasError = false, Errors = [] };
 
+
+
             var user = await _userManager.FindByEmailAsync(request.Email);
+
             if (user == null)
             {
-                response.HasError = true;
-                response.Errors.Add("No existe una cuenta registrada con este correo.");
-                return response;
+                return response;   // misma respuesta que si existiera; no se envía nada
             }
-
-            // CAMBIO: ya no se toca Status aquí. Status es exclusivamente el
-            // interruptor del administrador (activar/desactivar usuario);
-            // pedir un reset de contraseña no debe alterarlo — si el admin
-            // desactivó a este usuario, debe seguir desactivado.
+        
 
             if (isApi != true)
             {
@@ -478,25 +483,6 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
         // activación (ahora es ResetPasswordAsync arriba). Lo dejo intacto
         // por si algo más lo llama, pero probablemente ya es código muerto —
         // confírmalo antes de borrarlo.
-        public virtual async Task<string> ConfirmAccountAsync(string userId, string token)
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-            {
-                return "No existe una cuenta registrada con este usuario.";
-            }
-
-            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
-            var result = await _userManager.ConfirmEmailAsync(user, token);
-
-            if (result.Succeeded)
-            {
-                // CAMBIO: ya no se toca Status aquí (mismo motivo que en ResetPasswordAsync).
-                return $"Cuenta confirmada para {user.Email}. Ya puedes iniciar sesión.";
-            }
-
-            return $"Ocurrió un error al confirmar el correo {user.Email}.";
-        }
 
         public virtual async Task<UserDto?> SetActivated(string id)
         {
@@ -541,22 +527,6 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
                 InstitucionId = user.InstitucionId,
                 Role = rolesList.FirstOrDefault() ?? ""
             };
-        }
-
-        private async Task<string> GetVerificationEmailUri(AppUser user, string origin)
-        {
-            var token = await GetVerificationEmailToken(user);
-            var route = "Login/ConfirmEmail";
-            var completeUrl = new Uri(string.Concat(origin, "/", route));
-            var verificationUri = QueryHelpers.AddQueryString(completeUrl.ToString(), "userId", user.Id);
-            verificationUri = QueryHelpers.AddQueryString(verificationUri, "token", token);
-            return verificationUri;
-        }
-
-        private async Task<string> GetVerificationEmailToken(AppUser user)
-        {
-            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
         }
 
         private async Task<string> GetResetPasswordUri(AppUser user, string origin)

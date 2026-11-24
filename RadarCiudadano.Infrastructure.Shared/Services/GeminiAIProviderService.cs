@@ -26,49 +26,74 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
         {
             if (string.IsNullOrWhiteSpace(_settings.ApiKey))
             {
-
                 throw new InvalidOperationException("La API key de Gemini no está configurada (AiSettings:ApiKey).");
             }
 
-            var requestUrl = $"{_settings.BaseUrl.TrimEnd('/')}/{_settings.Model}:generateContent?key={_settings.ApiKey}";
+            var requestUrl = $"{_settings.BaseUrl.TrimEnd('/')}/{_settings.Model}:generateContent";
 
             var requestBody = new
             {
                 contents = new[]
                 {
-                    new
-                    {
-                        role = "user",
-                        parts = new[] { new { text = prompt } }
-                    }
+                    new { role = "user", parts = new[] { new { text = prompt } } }
                 },
                 generationConfig = new
                 {
                     responseMimeType = jsonResponse ? "application/json" : "text/plain",
-                    temperature = 0.2
+                    temperature = 0.2,
+                    thinkingConfig = new { thinkingBudget = 0 }
                 }
             };
 
-            using var content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json");
-
-            using var response = await _httpClient.PostAsync(requestUrl, content, cancellationToken);
-            var responseText = await response.Content.ReadAsStringAsync(cancellationToken);
-
-            if (!response.IsSuccessStatusCode)
+            using var request = new HttpRequestMessage(HttpMethod.Post, requestUrl)
             {
-                _logger.LogError("Gemini API respondió con error {StatusCode}: {Body}", response.StatusCode, responseText);
-                throw new InvalidOperationException($"Error al invocar Gemini API: {response.StatusCode}");
+                Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
+            };
+         
+            request.Headers.Add("x-goog-api-key", _settings.ApiKey);
+
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+
+            string responseText;
+            HttpResponseMessage response;
+            try
+            {
+                response = await _httpClient.SendAsync(request, timeout.Token);
+                responseText = await response.Content.ReadAsStringAsync(timeout.Token);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new TimeoutException($"Gemini no respondió en {_settings.TimeoutSeconds} segundos.");
+            }
+
+            using (response)
+            {
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Gemini API respondió con error {StatusCode}: {Body}", response.StatusCode, responseText);
+                    throw new InvalidOperationException($"Error al invocar Gemini API: {response.StatusCode}");
+                }
             }
 
             using var doc = JsonDocument.Parse(responseText);
-            var text = doc.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString();
 
-            return text ?? string.Empty;
+            if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
+            {
+                throw new InvalidOperationException("Gemini no devolvió ningún resultado (posible bloqueo de contenido).");
+            }
+
+            var candidate = candidates[0];
+
+            if (!candidate.TryGetProperty("content", out var contentEl)
+                || !contentEl.TryGetProperty("parts", out var parts)
+                || parts.GetArrayLength() == 0)
+            {
+                var reason = candidate.TryGetProperty("finishReason", out var fr) ? fr.GetString() : "desconocido";
+                throw new InvalidOperationException($"Gemini devolvió una respuesta vacía (finishReason: {reason}).");
+            }
+
+            return parts[0].GetProperty("text").GetString() ?? string.Empty;
         }
     }
 }

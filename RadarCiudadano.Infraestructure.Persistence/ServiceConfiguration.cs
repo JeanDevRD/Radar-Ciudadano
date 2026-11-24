@@ -18,9 +18,12 @@ namespace RadarCiudadano.Infraestructure.Persistence
             services.AddDbContext<RadarCiudadanoContext>(
                 (ServiceProvider, opt) => 
                 {
-                    opt.EnableSensitiveDataLogging();
                     opt.UseNpgsql(connection, 
-                    m => m.MigrationsAssembly(typeof(RadarCiudadanoContext).Assembly.FullName));
+                        m => m.MigrationsAssembly(typeof(RadarCiudadanoContext).Assembly.FullName));
+
+                    #if DEBUG
+                     opt.EnableSensitiveDataLogging();
+                    #endif
                 }, 
                 contextLifetime: ServiceLifetime.Scoped,
                 optionsLifetime: ServiceLifetime.Scoped

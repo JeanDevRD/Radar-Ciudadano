@@ -46,7 +46,7 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             if (user == null)
             {
                 response.HasError = true;
-                response.Errors.Add($"No existe una cuenta registrada con el usuario: {loginDto.UserName}");
+                response.Errors.Add($"Usuario o contraseña incorrectos.");
                 return response;
             }
 
@@ -72,10 +72,9 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
 
             if (!result.Succeeded)
             {
-                response.HasError = true;
                 response.Errors.Add(result.IsLockedOut
-                    ? $"Tu cuenta {loginDto.UserName} ha sido bloqueada debido a múltiples intentos fallidos. Intenta de nuevo en 10 minutos."
-                    : $"Las credenciales son incorrectas para el usuario: {user.UserName}");
+                    ? "Tu cuenta ha sido bloqueada por múltiples intentos fallidos. Intenta de nuevo en 10 minutos."
+                    : "Usuario o contraseña incorrectos.");
                 return response;
             }
 
