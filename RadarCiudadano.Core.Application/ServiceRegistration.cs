@@ -30,6 +30,7 @@ namespace RadarCiudadano.Core.Application
             service.AddSingleton<ISourceTypeCatalog, SourceTypeCatalog>();
             service.AddScoped<ISourceParametersSerializer, SourceParametersSerializer>();
             service.AddScoped<ISourceInputValidator, SourceInputValidator>();
+            service.AddScoped<IDashboardService, DashboardService>();
 
             #endregion
         }
