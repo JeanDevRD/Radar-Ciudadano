@@ -14,7 +14,15 @@ namespace RadareCiudadano.Infraestructure.Identity.Seeds
             var mapAdminEmail = "admin@map.gob.do";
 
             var existingUser = await userManager.FindByEmailAsync(mapAdminEmail);
-            if (existingUser != null) return;
+            if (existingUser != null)
+            {
+                // Si perdió su rol, se lo devuelve.
+                if (!await userManager.IsInRoleAsync(existingUser, Role.Map.ToString()))
+                {
+                    await userManager.AddToRoleAsync(existingUser, Role.Map.ToString());
+                }
+                return;
+            }
 
             var mapAdmin = new AppUser
             {

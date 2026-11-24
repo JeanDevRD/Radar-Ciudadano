@@ -119,7 +119,10 @@
                     {
                         <div class="col-md-6">
                             <p class="detail-label">Incidente vinculado</p>
-                            <p class="detail-value">@Model.IncidentCode · @Model.IncidentTitle</p>
+                            <p class="detail-value">
+                                <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.IncidentId">@Model.IncidentCode</a>
+                                · @Model.IncidentTitle
+                            </p>
                         </div>
                     }
                     <div class="col-12">
@@ -217,8 +220,20 @@
                 @if (Model.SuggestedIncidentId.HasValue && !Model.IncidentId.HasValue)
                 {
                     <div class="alert alert-info mt-3 mb-0" role="status">
-                        La IA sugiere relacionar este reporte con el incidente
-                        <strong>@Model.SuggestedIncidentCode</strong> · @Model.SuggestedIncidentTitle.
+                        <p class="mb-2">
+                            La IA sugiere relacionar este reporte con el incidente
+                            <strong>@Model.SuggestedIncidentCode</strong> · @Model.SuggestedIncidentTitle.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form asp-controller="Incidents" asp-action="AcceptSuggestion" method="post">
+                                <input type="hidden" name="reportId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-primary">Aceptar y vincular</button>
+                            </form>
+                            <form asp-controller="Incidents" asp-action="IgnoreSuggestion" method="post">
+                                <input type="hidden" name="reportId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Ignorar</button>
+                            </form>
+                        </div>
                     </div>
                 }
 
