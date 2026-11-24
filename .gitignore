@@ -14,5 +14,6 @@ Storage/
 # Secretos / configuración local
 *.env
 **/appsettings.json
+**/appsettings.Development.json
 **/appsettings.Production.json
 
