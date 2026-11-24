@@ -46,6 +46,7 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IIncidentQueryService, IncidentQueryService>();
             service.AddScoped<ISourceIngestionService, SourceIngestionService>();
             service.AddHostedService<SourceIngestionJob>();
+            service.AddScoped<IDashboardService, DashboardService>();
 
             #endregion
         }

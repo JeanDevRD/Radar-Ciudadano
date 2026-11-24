@@ -1,6 +1,34 @@
 ﻿(function () {
     'use strict';
 
+    // ---- Modo oscuro de la consola (solo gestores / MAP) ----
+    var themeBtn = document.getElementById('themeToggle');
+    var rootEl = document.documentElement;
+
+    function syncThemeBtn() {
+        if (!themeBtn) { return; }
+        var isDark = rootEl.getAttribute('data-console-theme') === 'dark';
+        themeBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        themeBtn.title = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    }
+
+    if (themeBtn) {
+        syncThemeBtn();
+        themeBtn.addEventListener('click', function () {
+            var nextDark = rootEl.getAttribute('data-console-theme') !== 'dark';
+            if (nextDark) {
+                rootEl.setAttribute('data-bs-theme', 'dark');
+                rootEl.setAttribute('data-console-theme', 'dark');
+            } else {
+                rootEl.removeAttribute('data-bs-theme');
+                rootEl.removeAttribute('data-console-theme');
+            }
+            try { localStorage.setItem('rc_console_theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeBtn();
+            document.dispatchEvent(new CustomEvent('rc:themechange', { detail: { dark: nextDark } }));
+        });
+    }
+
     // ---- Menú lateral en pantallas pequeñas ----
     var sidebar = document.getElementById('consoleSidebar');
     var backdrop = document.getElementById('consoleBackdrop');

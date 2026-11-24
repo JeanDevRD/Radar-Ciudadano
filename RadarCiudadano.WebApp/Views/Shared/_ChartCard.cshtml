@@ -1,0 +1,14 @@
+@model (string Id, string Title)
+
+<div class="console-card chart-card h-100">
+    <div class="console-card-header">
+        <span>@Model.Title</span>
+        <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary" id="@(Model.Id)Badge" hidden></span>
+    </div>
+    <div class="console-card-body">
+        <div class="chart-box">
+            <canvas id="@Model.Id" role="img" aria-label="@Model.Title" hidden></canvas>
+            <p id="@(Model.Id)Empty" class="chart-empty" hidden>Sin datos en este periodo.</p>
+        </div>
+    </div>
+</div>
