@@ -41,7 +41,7 @@ namespace RadarCiudadano.WebApp.Controllers
             page = Math.Max(page, 1);
 
             // Usuarios de la institución: llenan el filtro y permiten mostrar nombres en vez de ids.
-            var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId }, 1, 100);
+            var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId }, 1, 1000);
             var names = users.Items.ToDictionary(u => u.Id, u => $"{u.Name} {u.LastName}".Trim());
 
             ViewData["Users"] = users.Items

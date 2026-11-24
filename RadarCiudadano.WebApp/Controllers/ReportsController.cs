@@ -108,7 +108,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 .ToList();
 
             // Gestores y administradores activos de la institución (el MAP no tiene institución).
-            var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId, Status = true }, 1, 100);
+            var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId, Status = true }, 1, 1000);
             ViewData["Assignees"] = users.Items
                 .OrderBy(u => u.Name)
                 .Select(u => new SelectListItem($"{u.Name} {u.LastName}".Trim(), u.Id))
