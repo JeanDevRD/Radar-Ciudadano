@@ -9,6 +9,7 @@
     var canAssign = ReportStateMachine.CanAssign(Model.Status);
     var assignAreas = ViewData["AssignAreas"] as List<SelectListItem> ?? [];
     var assignees = ViewData["Assignees"] as List<SelectListItem> ?? [];
+    var aiCategories = ViewData["AiCategories"] as List<SelectListItem> ?? [];
 
     var subject = !string.IsNullOrWhiteSpace(Model.Subject) ? Model.Subject : "Sin asunto";
     var keywords = (Model.Keywords ?? string.Empty)
@@ -29,6 +30,10 @@
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
         <span class="badge-soft @ReportLabels.StatusBadge(Model.Status)">@ReportLabels.Status(Model.Status)</span>
+        @if (User.IsInRole("Administrator"))
+        {
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Eliminar</button>
+        }
         <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" asp-controller="Reports" asp-action="Index">
             <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-left" /></svg>
             Volver al listado
@@ -114,7 +119,10 @@
                     {
                         <div class="col-md-6">
                             <p class="detail-label">Incidente vinculado</p>
-                            <p class="detail-value">@Model.IncidentCode · @Model.IncidentTitle</p>
+                            <p class="detail-value">
+                                <a asp-controller="Incidents" asp-action="Details" asp-route-id="@Model.IncidentId">@Model.IncidentCode</a>
+                                · @Model.IncidentTitle
+                            </p>
                         </div>
                     }
                     <div class="col-12">
@@ -212,9 +220,58 @@
                 @if (Model.SuggestedIncidentId.HasValue && !Model.IncidentId.HasValue)
                 {
                     <div class="alert alert-info mt-3 mb-0" role="status">
-                        La IA sugiere relacionar este reporte con el incidente
-                        <strong>@Model.SuggestedIncidentCode</strong> · @Model.SuggestedIncidentTitle.
+                        <p class="mb-2">
+                            La IA sugiere relacionar este reporte con el incidente
+                            <strong>@Model.SuggestedIncidentCode</strong> · @Model.SuggestedIncidentTitle.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <form asp-controller="Incidents" asp-action="AcceptSuggestion" method="post">
+                                <input type="hidden" name="reportId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-primary">Aceptar y vincular</button>
+                            </form>
+                            <form asp-controller="Incidents" asp-action="IgnoreSuggestion" method="post">
+                                <input type="hidden" name="reportId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Ignorar</button>
+                            </form>
+                        </div>
                     </div>
+                }
+
+                @if (Model.Status != "Closed")
+                {
+                    <hr class="my-4" />
+                    <form asp-controller="Reports" asp-action="UpdateAiMetadata" asp-route-id="@Model.Id" method="post">
+                        <p class="detail-label">Corregir clasificación</p>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="categoryId" class="form-label">Categoría</label>
+                                <select id="categoryId" name="categoryId" class="form-select" required>
+                                    <option value="">Selecciona una categoría</option>
+                                    @foreach (var c in aiCategories)
+                                    {
+                                        <option value="@c.Value" selected="@(Model.CategoryId?.ToString() == c.Value)">@c.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="priority" class="form-label">Prioridad</label>
+                                <select id="priority" name="priority" class="form-select" required>
+                                    <option value="">Selecciona una prioridad</option>
+                                    @foreach (var p in ReportLabels.PriorityOptions)
+                                    {
+                                        <option value="@p.Value" selected="@(Model.Priority == p.Value)">@p.Label</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-outline-primary w-100">Guardar</button>
+                            </div>
+                        </div>
+                        <p class="small text-body-secondary mt-2 mb-0">
+                            Cada cambio queda en el historial con el valor anterior y el nuevo.
+                            @(Model.Status == "PendingClassification" ? "Al asignar la categoría, el reporte pasa a Abierto." : "")
+                        </p>
+                    </form>
                 }
             </div>
         </div>
@@ -280,6 +337,34 @@
                             <p class="small text-body-secondary mb-0">@r.UserName · @Local(r.Date)</p>
                         </div>
                     }
+                }
+
+                <hr class="my-4" />
+                @if (Model.Status != "Closed")
+                {
+                    <form asp-controller="Reports" asp-action="AddResponse" asp-route-id="@Model.Id" method="post">
+                        <label for="message" class="form-label">Nueva respuesta</label>
+                        <textarea id="message" name="message" class="form-control" rows="4" minlength="10" maxlength="2000" required></textarea>
+                        <p class="small text-body-secondary mt-1">
+                            Entre 10 y 2000 caracteres. El ciudadano la verá al consultar su caso. No incluyas datos personales.
+                        </p>
+
+                        <div class="form-check mb-3">
+                            <input id="sendEmail" name="sendEmail" type="checkbox" value="true" class="form-check-input"
+                                   disabled="@(!Model.HasContactEmail)" />
+                            <label for="sendEmail" class="form-check-label">Enviar por correo al ciudadano</label>
+                            @if (!Model.HasContactEmail)
+                            {
+                                <div class="small text-body-secondary">El ciudadano no dejó correo.</div>
+                            }
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Enviar respuesta</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-body-secondary mb-0">El reporte está cerrado: ya no admite respuestas.</p>
                 }
             </div>
         </div>
@@ -383,3 +468,27 @@
         </div>
     </div>
 </div>
+
+@if (User.IsInRole("Administrator"))
+{
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" asp-controller="Reports" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="deleteModalTitle">Eliminar reporte</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-1">¿Está seguro que desea eliminar el reporte <strong>@Model.TrackingCode</strong>?</p>
+                    <p class="small text-body-secondary mb-0">
+                        Deja de aparecer en el listado y en la consulta pública del ciudadano. La acción queda en auditoría.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

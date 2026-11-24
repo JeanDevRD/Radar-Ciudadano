@@ -101,6 +101,12 @@ namespace RadarCiudadano.WebApp.Controllers
                 .Select(a => new SelectListItem(a.Name, a.Id.ToString()))
                 .ToList();
 
+            ViewData["AiCategories"] = (await _categoryService.GetAllByInstitution(institutionId))
+                .Where(c => c.IsActive || c.Id == detail.CategoryId)
+                .OrderBy(c => c.Name)
+                .Select(c => new SelectListItem(c.IsActive ? c.Name : $"{c.Name} (inactiva)", c.Id.ToString()))
+                .ToList();
+
             // Gestores y administradores activos de la institución (el MAP no tiene institución).
             var users = await _accountService.GetUsersFiltered(new UserFilterDto { InstitucionId = institutionId, Status = true }, 1, 100);
             ViewData["Assignees"] = users.Items
@@ -179,6 +185,84 @@ namespace RadarCiudadano.WebApp.Controllers
             if (result.Success)
             {
                 TempData["Success"] = "Estado del reporte actualizado.";
+            }
+            else
+            {
+                TempData["Error"] = result.Error;
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddResponse(int id, string? message, bool sendEmail)
+        {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser?.InstitucionId is null)
+            {
+                return Forbid();
+            }
+
+            var result = await _workflowService.AddResponseAsync(
+                id, new AddReportResponseDto { Message = message, SendEmail = sendEmail }, ActorOf(currentUser));
+
+            return Finish(result, id, "Respuesta registrada.");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateAiMetadata(int id, int? categoryId, string? priority)
+        {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser?.InstitucionId is null)
+            {
+                return Forbid();
+            }
+
+            var result = await _workflowService.UpdateAiMetadataAsync(
+                id, new UpdateAiMetadataDto { CategoryId = categoryId, Priority = priority }, ActorOf(currentUser));
+
+            return Finish(result, id, "Clasificación actualizada.");
+        }
+
+        // Se suma al [Authorize] de la clase: solo el Administrador institucional llega aquí.
+        [HttpPost]
+        [Authorize(Roles = "Administrator")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser?.InstitucionId is null)
+            {
+                return Forbid();
+            }
+
+            var result = await _workflowService.DeleteAsync(id, ActorOf(currentUser));
+
+            if (result.Success)
+            {
+                TempData["Success"] = "Reporte eliminado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return Finish(result, id, string.Empty);
+        }
+
+        private ReportActorDto ActorOf(UserDto user) =>
+            new(user.Id, user.InstitucionId!.Value, HttpContext.Connection.RemoteIpAddress?.ToString());
+
+        private IActionResult Finish(ReportWorkflowResult result, int id, string successMessage)
+        {
+            if (result.NotFound)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (result.Success)
+            {
+                TempData["Success"] = successMessage;
             }
             else
             {

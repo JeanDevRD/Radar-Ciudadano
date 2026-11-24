@@ -2,6 +2,7 @@
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Application.Services;
 using RadarCiudadano.Core.Application.Services.AiPrompt;
+using RadarCiudadano.Core.Application.Services.Ingestion;
 using RadarCiudadano.Core.Application.Services.SourceType;
 
 namespace RadarCiudadano.Core.Application
@@ -41,6 +42,10 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IReportTrackingService, ReportTrackingService>();
             service.AddScoped<IReportQueryService, ReportQueryService>();
             service.AddScoped<IReportWorkflowService, ReportWorkflowService>();
+            service.AddScoped<IIncidentWorkflowService, IncidentWorkflowService>();
+            service.AddScoped<IIncidentQueryService, IncidentQueryService>();
+            service.AddScoped<ISourceIngestionService, SourceIngestionService>();
+            service.AddHostedService<SourceIngestionJob>();
 
             #endregion
         }

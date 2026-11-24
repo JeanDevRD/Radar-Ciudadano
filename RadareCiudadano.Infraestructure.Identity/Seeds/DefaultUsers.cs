@@ -18,7 +18,15 @@ namespace RadareCiudadano.Infraestructure.Identity.Seeds
         ?? throw new InvalidOperationException("Falta Seed:MapAdminPassword (user-secrets o variable de entorno).");
 
             var existingUser = await userManager.FindByEmailAsync(mapAdminEmail);
-            if (existingUser != null) return;
+            if (existingUser != null)
+            {
+                // Si perdió su rol, se lo devuelve.
+                if (!await userManager.IsInRoleAsync(existingUser, Role.Map.ToString()))
+                {
+                    await userManager.AddToRoleAsync(existingUser, Role.Map.ToString());
+                }
+                return;
+            }
 
             var mapAdmin = new AppUser
             {

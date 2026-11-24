@@ -353,8 +353,8 @@ namespace RadarCiudadano.Infraestructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Observations")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<string>("PreviousStatus")
                         .HasColumnType("text");

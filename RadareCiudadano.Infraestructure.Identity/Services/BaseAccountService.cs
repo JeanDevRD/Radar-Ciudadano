@@ -260,9 +260,17 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
             if (!string.IsNullOrWhiteSpace(saveDto.Role) &&
                 Enum.TryParse<Role>(saveDto.Role, true, out var newRole))
             {
+                var targetRole = newRole.ToString();
                 var currentRoles = await _userManager.GetRolesAsync(user);
-                await _userManager.RemoveFromRolesAsync(user, currentRoles);
-                await _userManager.AddToRoleAsync(user, newRole.ToString());
+                if (!currentRoles.Contains(targetRole))
+                {
+                    var addResult = await _userManager.AddToRoleAsync(user, targetRole);
+                    if (addResult.Succeeded)
+                    {
+                        var rolesToRemove = currentRoles.Where(r => r != targetRole);
+                        await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                    }
+                }
             }
 
             var rolesList = await _userManager.GetRolesAsync(user);
