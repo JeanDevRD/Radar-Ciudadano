@@ -1,4 +1,4 @@
-﻿@{
+@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
@@ -15,7 +15,7 @@
     <script type="importmap"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/anonymous.css" asp-append-version="true" />
@@ -23,15 +23,24 @@
 <body class="gov-theme d-flex flex-column min-vh-100">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
+    <div class="gov-flag" aria-hidden="true"></div>
+
+    <div class="gov-topbar">
+        <div class="container">
+            <span>Escucha ciudadana para mejorar los servicios públicos</span>
+            <span>Emergencias: <a href="tel:911">911</a></span>
+        </div>
+    </div>
+
     <header class="gov-header">
-        <nav class="navbar navbar-expand-md navbar-dark" aria-label="Navegación principal">
+        <nav class="navbar navbar-expand-md" aria-label="Navegación principal">
             <div class="container">
                 <a class="gov-brand" asp-controller="Home" asp-action="Index">
-                    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
-                        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5" />
-                        <circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" />
-                        <path d="M16 16 L16 2 A14 14 0 0 1 28 9 Z" fill="currentColor" opacity=".3" />
-                        <circle cx="21" cy="11" r="2.2" fill="#ff8a96" />
+                    <svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true">
+                        <circle cx="16" cy="16" r="14" fill="none" stroke="#0b2e6b" stroke-width="1.8" />
+                        <circle cx="16" cy="16" r="8" fill="none" stroke="#0b2e6b" stroke-width="1.8" />
+                        <path d="M16 16 L16 2 A14 14 0 0 1 28 9 Z" fill="#1456b8" opacity=".35" />
+                        <circle cx="21" cy="11" r="2.4" fill="#c8102e" />
                     </svg>
                     <span class="brand-name">Radar Ciudadano</span>
                 </a>
@@ -67,6 +76,7 @@
     </main>
 
     <footer class="gov-footer">
+        <div class="gov-flag" aria-hidden="true"></div>
         <div class="container py-5">
             <div class="row g-4">
                 <div class="col-lg-4">
@@ -89,8 +99,8 @@
                 <div class="col-lg-3">
                     <h2>Enlaces de interés</h2>
                     <ul class="list-unstyled mb-0">
-                        <li><a href="https://311.gob.do/" target="_blank" rel="noopener">311 · Atención Ciudadana</a></li>
-                        <li><a href="https://911.gob.do/" target="_blank" rel="noopener">911 · Emergencias</a></li>
+                        <li><a href="https://311.gob.do/" target="_blank" rel="noopener">311, Atención Ciudadana</a></li>
+                        <li><a href="https://911.gob.do/" target="_blank" rel="noopener">911, Emergencias</a></li>
                         <li><a href="https://www.gob.do/" target="_blank" rel="noopener">Portal Único de Servicios</a></li>
                     </ul>
                 </div>
@@ -98,7 +108,7 @@
         </div>
         <div class="gov-footer-bottom">
             <div class="container d-flex flex-wrap justify-content-between gap-2 py-3">
-                <span>&copy; @DateTime.Now.Year Radar Ciudadano · Proyecto académico ITLA</span>
+                <span>&copy; @DateTime.Now.Year Radar Ciudadano. Proyecto académico ITLA, no es un sitio oficial del Estado.</span>
                 <a class="gov-footer-access" asp-controller="Login" asp-action="Index">Acceso institucional</a>
             </div>
         </div>

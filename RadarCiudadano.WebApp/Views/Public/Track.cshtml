@@ -1,4 +1,4 @@
-﻿@using RadarCiudadano.Core.Application.Helpers
+@using RadarCiudadano.Core.Application.Helpers
 @using RadarCiudadano.Core.Application.ViewModels.Report
 @model TrackReportViewModel
 @{
@@ -8,23 +8,27 @@
 
 <section class="gov-page-head">
     <div class="container">
-        <div class="gov-page-head-inner">
-            <h1>Consultar mi caso</h1>
-            <p>Escribe el código que recibiste al enviar tu reporte para ver en qué etapa va.</p>
-        </div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="gov-crumbs">
+                <li><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+                <li aria-current="page">Consultar mi caso</li>
+            </ol>
+        </nav>
+        <h1>Consultar mi caso</h1>
+        <p>Escribe el código que recibiste al enviar tu reporte para ver en qué etapa va.</p>
     </div>
 </section>
 
-<section class="py-5">
+<section class="gov-section">
     <div class="container" style="max-width: 860px;">
         <form asp-controller="Public" asp-action="Track" method="post" class="track-search mb-4">
-            <label asp-for="TrackingCode" class="form-label fw-semibold"></label>
+            <label asp-for="TrackingCode" class="form-label"></label>
             <div class="input-group input-group-lg">
                 <input asp-for="TrackingCode" class="form-control text-uppercase" maxlength="50"
                        autocomplete="off" placeholder="Ejemplo: RC-2026-000123" />
                 <button class="btn btn-primary px-4" type="submit">Consultar</button>
             </div>
-            <span asp-validation-for="TrackingCode" class="text-danger small"></span>
+            <span asp-validation-for="TrackingCode" class="field-validation-error"></span>
         </form>
 
         @if (Model.Searched && Model.Result is null)
@@ -100,7 +104,7 @@
                         foreach (var response in r.Responses)
                         {
                             <div class="gov-response">
-                                <p class="mb-1">@response.Message</p>
+                                <p class="mb-1" style="white-space: pre-wrap; overflow-wrap: anywhere;">@response.Message</p>
                                 <p class="small text-body-secondary mb-0">@DominicanTime.ToLocal(response.Date).ToString("dd/MM/yyyy HH:mm")</p>
                             </div>
                         }

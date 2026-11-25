@@ -47,14 +47,14 @@ namespace RadarCiudadano.Infrastructure.Shared.Services.Ingestion
             terms.AddRange(p.List("keywords"));
             terms = terms.Select(t => t.Trim()).Where(t => t.Length >= 2).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-            // Sin esto, la primera lectura traería años de noticias. Margen de 1 h por relojes y retrasos del feed.
-            var since = (request.LastExecutionUtc ?? DateTime.UtcNow.AddDays(-7)).AddHours(-1);
+            // Primera corrida sin límite de fecha; siguientes con margen de 1 h por relojes y retrasos del feed.
+            DateTime? since = request.LastExecutionUtc?.AddHours(-1);
 
             var items = new List<IngestItem>();
 
             foreach (var entry in feed.Items.Take(MaxItems))
             {
-                if (entry.PublishDate != default && entry.PublishDate.UtcDateTime < since)
+                if (since.HasValue && entry.PublishDate != default && entry.PublishDate.UtcDateTime < since.Value)
                 {
                     continue;
                 }
