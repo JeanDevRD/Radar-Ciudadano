@@ -1,0 +1,118 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    var isMap = User.IsInRole("Map");
+    Layout = isMap ? "_LayoutMap" : "_LayoutInstitutional";
+    ViewData["Title"] = "Dashboard institucional";
+
+    var institutions = ViewData["Institutions"] as List<SelectListItem> ?? [];
+    var selected = ViewData["SelectedInstitutionId"]?.ToString();
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div class="dash-hero">
+    <div>
+        <h1>Dashboard institucional</h1>
+        <p class="console-lead">
+            @(isMap ? "Indicadores agregados de una institución. No incluye el detalle de los casos." : "Indicadores estratégicos y pulso ciudadano de los reportes de tu institución.")
+        </p>
+    </div>
+    <div class="dash-live-pill">
+        <span class="dash-live-dot" aria-hidden="true"></span>
+        <span>Analítica en vivo</span>
+    </div>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+@if (isMap && institutions.Count == 0)
+{
+    <div class="console-card console-card-body text-body-secondary">Todavía no hay instituciones activas.</div>
+}
+else
+{
+    <div data-dashboard="institutional" data-url="@Url.Action("InstitutionalData", "Dashboard")">
+        <partial name="_DashboardFilter" model="(isMap, institutions, selected)" />
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-xl-3">
+                <div class="console-card kpi kpi-primary h-100">
+                    <div class="kpi-head">
+                        <p class="kpi-label">Total de reportes</p>
+                        <span class="kpi-icon" aria-hidden="true">
+                            <svg class="icon" width="18" height="18"><use href="#i-file-text" /></svg>
+                        </span>
+                    </div>
+                    <p class="kpi-value" id="kpiTotal">—</p>
+                    <p class="kpi-note">En el periodo seleccionado</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="console-card kpi kpi-teal h-100">
+                    <div class="kpi-head">
+                        <p class="kpi-label">Primera respuesta</p>
+                        <span class="kpi-icon" aria-hidden="true">
+                            <svg class="icon" width="18" height="18"><use href="#i-mail" /></svg>
+                        </span>
+                    </div>
+                    <p class="kpi-value" id="kpiFirst">—</p>
+                    <p class="kpi-note" id="kpiFirstNote">&nbsp;</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="console-card kpi kpi-purple h-100">
+                    <div class="kpi-head">
+                        <p class="kpi-label">Cierre definitivo</p>
+                        <span class="kpi-icon" aria-hidden="true">
+                            <svg class="icon" width="18" height="18"><use href="#i-shield" /></svg>
+                        </span>
+                    </div>
+                    <p class="kpi-value" id="kpiClose">—</p>
+                    <p class="kpi-note" id="kpiCloseNote">&nbsp;</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="console-card kpi kpi-brick h-100">
+                    <div class="kpi-head">
+                        <p class="kpi-label">Alta / Crítica</p>
+                        <span class="kpi-icon" aria-hidden="true">
+                            <svg class="icon" width="18" height="18"><use href="#i-alert" /></svg>
+                        </span>
+                    </div>
+                    <p class="kpi-value" id="kpiCritical">—</p>
+                    <p class="kpi-note" id="kpiCriticalNote">Prioridad elevada en el periodo</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6"><partial name="_ChartCard" model='("chartCategory", "Reportes por categoría")' /></div>
+            <div class="col-lg-6"><partial name="_ChartCard" model='("chartArea", "Distribución por área")' /></div>
+            <div class="col-lg-4"><partial name="_ChartCard" model='("chartSource", "Canales de entrada")' /></div>
+            <div class="col-lg-4"><partial name="_ChartCard" model='("chartPriority", "Reportes por prioridad")' /></div>
+            <div class="col-lg-4"><partial name="_ChartCard" model='("chartSentiment", "Termómetro de sentimiento")' /></div>
+
+            <div class="col-12">
+                <partial name="_ChartCard" model='("chartTrend", "Tendencia: volumen mensual vs. tasa de resolución (12 meses)")' />
+            </div>
+
+            <div class="col-12">
+                <div class="console-card chart-card">
+                    <div class="console-card-header">
+                        <span>Palabras clave más frecuentes</span>
+                        <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary">Temas emergentes</span>
+                    </div>
+                    <div class="console-card-body">
+                        <div id="keywordCloud" class="keyword-cloud" aria-label="Nube de palabras clave"></div>
+                        <p id="keywordCloudEmpty" class="chart-empty" hidden>Sin palabras clave en este periodo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

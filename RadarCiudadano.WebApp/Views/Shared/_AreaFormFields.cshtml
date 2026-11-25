@@ -1,0 +1,38 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Area
+@model AreaViewModel
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="console-card">
+            <div class="console-card-header">Datos del área</div>
+            <div class="console-card-body">
+                @if (isEdit)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" autocomplete="off" autofocus />
+                        <span asp-validation-for="Name"></span>
+                    </div>
+
+                    @if (!isEdit)
+                    {
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" role="switch" />
+                                <label asp-for="IsActive" class="form-check-label"></label>
+                            </div>
+                            <p class="small text-body-secondary mt-1 mb-0">Puedes cambiarlo después desde el listado.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

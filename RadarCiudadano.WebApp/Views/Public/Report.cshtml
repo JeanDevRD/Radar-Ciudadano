@@ -1,0 +1,150 @@
+@using RadarCiudadano.Core.Application.ViewModels.Report
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model SaveReportViewModel
+@{
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Reportar un problema";
+    var institutions = ViewData["Institutions"] as List<SelectListItem> ?? [];
+}
+
+<section class="gov-page-head">
+    <div class="container">
+        <nav aria-label="Ruta de navegación">
+            <ol class="gov-crumbs">
+                <li><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+                <li aria-current="page">Reportar un problema</li>
+            </ol>
+        </nav>
+        <h1>Reportar un problema</h1>
+        <p>Cuéntanos qué pasó con un servicio público. No necesitas crear una cuenta.</p>
+    </div>
+</section>
+
+<section class="gov-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                @if (ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        @foreach (var error in entry.Errors)
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form asp-controller="Public" asp-action="Report" method="post" enctype="multipart/form-data" class="gov-card">
+                    <div class="gov-card-section">
+                        <h2 class="gov-step-title"><span class="gov-step-n">1</span> ¿A qué institución se refiere?</h2>
+
+                        <div class="mb-3">
+                            <label asp-for="InstitutionId" class="form-label"></label>
+                            <select asp-for="InstitutionId" asp-items="institutions" class="form-select">
+                                <option value="">Selecciona una institución</option>
+                            </select>
+                            <span asp-validation-for="InstitutionId" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="Subject" class="form-label"></label>
+                            <input asp-for="Subject" class="form-control" maxlength="250" autocomplete="off" aria-describedby="subjectHint" />
+                            <p id="subjectHint" class="small text-body-secondary mt-1 mb-0">Opcional. Un título corto ayuda a entender el caso más rápido.</p>
+                            <span asp-validation-for="Subject" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="gov-card-section">
+                        <h2 class="gov-step-title"><span class="gov-step-n">2</span> Cuéntanos qué pasó</h2>
+
+                        <div class="mb-3">
+                            <label asp-for="Comment" class="form-label"></label>
+                            <textarea asp-for="Comment" class="form-control" rows="6" maxlength="4000" aria-describedby="commentHint"></textarea>
+                            <div class="d-flex justify-content-between mt-1">
+                                <span id="commentHint" class="small text-body-secondary">Mínimo 20 caracteres. No incluyas datos que no quieras compartir.</span>
+                                <span class="small text-body-secondary" id="commentCount">0 / 4000</span>
+                            </div>
+                            <span asp-validation-for="Comment" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="AttachmentFile" class="form-label"></label>
+                            <input asp-for="AttachmentFile" type="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="attachHint" />
+                            <p id="attachHint" class="small text-body-secondary mt-1 mb-0">Opcional. Una foto o documento (PDF, JPG o PNG, máximo 5 MB).</p>
+                            <span asp-validation-for="AttachmentFile" class="field-validation-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="gov-card-section">
+                        <h2 class="gov-step-title"><span class="gov-step-n">3</span> Cómo quieres recibir novedades</h2>
+
+                        <div class="mb-3">
+                            <label asp-for="ContactEmail" class="form-label"></label>
+                            <input asp-for="ContactEmail" type="email" class="form-control" autocomplete="off" aria-describedby="emailHint" />
+                            <p id="emailHint" class="small text-body-secondary mt-1 mb-0">Opcional. Sin correo no recibirás notificaciones, pero podrás consultar tu caso con el código.</p>
+                            <span asp-validation-for="ContactEmail" class="field-validation-error"></span>
+                        </div>
+
+                        <div class="form-check mb-1">
+                            <input asp-for="IsAnonymous" class="form-check-input" aria-describedby="anonHint" />
+                            <label asp-for="IsAnonymous" class="form-check-label"></label>
+                        </div>
+                        <p id="anonHint" class="small text-body-secondary mb-0">Si lo marcas, la institución no verá tu correo; lo usamos solo para avisarte de los avances.</p>
+                    </div>
+
+                    <div style="position:absolute; left:-9999px;" aria-hidden="true">
+                        <label for="Website">Deja este campo vacío</label>
+                        <input asp-for="Website" id="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="gov-card-footer">
+                        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancelar</a>
+                        <button type="submit" class="btn btn-primary btn-lg px-4">Enviar reporte</button>
+                    </div>
+                </form>
+            </div>
+
+            <aside class="col-lg-4" aria-label="Información de ayuda">
+                <div class="gov-aside-card is-alert">
+                    <h2>¿Es una emergencia?</h2>
+                    <p class="small mb-0">Si hay riesgo para la vida o la seguridad, llama al <strong>911</strong>. Radar Ciudadano no atiende emergencias.</p>
+                </div>
+
+                <div class="gov-aside-card">
+                    <h2>¿Qué pasa después?</h2>
+                    <ol class="small ps-3 mb-2">
+                        <li>Recibes un código de seguimiento.</li>
+                        <li>La institución revisa y clasifica tu reporte.</li>
+                        <li>Consultas el avance con tu código.</li>
+                    </ol>
+                    <a class="small fw-semibold" asp-controller="Public" asp-action="Track">Consultar un caso existente</a>
+                </div>
+
+                <div class="gov-aside-card">
+                    <h2>Tu privacidad</h2>
+                    <p class="small mb-0">Solo verás el estado y las respuestas oficiales de tu caso, nunca datos personales de otras personas.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var comment = document.getElementById('Comment');
+            var counter = document.getElementById('commentCount');
+            if (!comment || !counter) { return; }
+
+            function sync() {
+                var n = comment.value.length;
+                counter.textContent = n + ' / 4000';
+                counter.classList.toggle('text-danger', n > 0 && n < 20);
+            }
+
+            comment.addEventListener('input', sync);
+            sync();
+        })();
+    </script>
+}

@@ -1,0 +1,18 @@
+﻿@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<h1>No tienes acceso a esta sección</h1>
+<p class="auth-lead">
+    Tu cuenta no tiene permisos para ver esta página. Si crees que es un error,
+    habla con el administrador de tu institución.
+</p>
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-lg" asp-controller="Login" asp-action="Index">Ir a mi panel</a>
+
+    <form asp-controller="Login" asp-action="Logout" method="post">
+        <button type="submit" class="btn btn-outline-primary btn-lg">Cerrar sesión</button>
+    </form>
+</div>

@@ -1,0 +1,32 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Institution
+@model InstitutionViewModel
+@{
+    Layout = "_LayoutMap";
+    ViewData["Title"] = "Editar institución";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Editar institución</h1>
+        <p class="console-lead">@Model.Name</p>
+    </div>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" asp-controller="Institution" asp-action="Index">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+        Volver
+    </a>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<form asp-controller="Institution" asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+    <partial name="_InstitutionFormFields" model="Model" />
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <a class="btn btn-outline-secondary" asp-controller="Institution" asp-action="Index">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

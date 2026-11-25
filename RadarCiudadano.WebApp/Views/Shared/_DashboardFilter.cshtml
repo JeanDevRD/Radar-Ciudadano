@@ -1,0 +1,48 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model (bool ShowInstitution, List<SelectListItem> Institutions, string? Selected)
+
+@* Filtros del dashboard. Los lee wwwroot/js/dashboard.js; no envían un formulario. *@
+<div class="console-card filter-bar" role="search" aria-label="Filtros del dashboard">
+    <div class="row g-3 align-items-end">
+        @if (Model.ShowInstitution)
+        {
+            <div class="col-lg-4 col-md-6">
+                <label for="dashInstitution" class="form-label">Institución</label>
+                <select id="dashInstitution" class="form-select">
+                    @foreach (var i in Model.Institutions)
+                    {
+                        <option value="@i.Value" selected="@(Model.Selected == i.Value)">@i.Text</option>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="col-lg-3 col-md-6">
+            <label for="dashRange" class="form-label">Periodo</label>
+            <select id="dashRange" class="form-select">
+                <option value="today">Hoy</option>
+                <option value="week">Últimos 7 días</option>
+                <option value="month" selected>Últimos 30 días</option>
+                <option value="year">Este año</option>
+                <option value="custom">Personalizado</option>
+            </select>
+        </div>
+
+        <div class="col-lg-2 col-md-6 col-sm-6" data-custom-range hidden>
+            <label for="dashFrom" class="form-label">Desde</label>
+            <input id="dashFrom" type="date" class="form-control" />
+        </div>
+
+        <div class="col-lg-2 col-md-6 col-sm-6" data-custom-range hidden>
+            <label for="dashTo" class="form-label">Hasta</label>
+            <input id="dashTo" type="date" class="form-control" />
+        </div>
+
+        <div class="col-lg-auto col-md-12 d-flex align-items-center gap-3">
+            <button type="button" id="dashApply" class="btn btn-primary">Actualizar</button>
+            <span id="dashStatus" class="small text-body-secondary" role="status" aria-live="polite"></span>
+        </div>
+    </div>
+</div>
+
+<div id="dashError" class="alert console-alert console-alert-error" role="alert" hidden></div>

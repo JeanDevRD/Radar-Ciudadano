@@ -1,0 +1,32 @@
+﻿@using RadarCiudadano.Core.Application.ViewModels.Category
+@model CategoryViewModel
+@{
+    Layout = "_LayoutInstitutional";
+    ViewData["Title"] = "Nueva categoría";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Nueva categoría</h1>
+        <p class="console-lead">Registra una categoría para clasificar los reportes de tu institución.</p>
+    </div>
+    <a class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" asp-controller="Category" asp-action="Index">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+        Volver
+    </a>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<form asp-controller="Category" asp-action="Create" method="post">
+    <partial name="_CategoryFormFields" model="Model" />
+
+    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+        <a class="btn btn-outline-secondary" asp-controller="Category" asp-action="Index">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Crear categoría</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

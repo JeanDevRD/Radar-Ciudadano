@@ -1,0 +1,19 @@
+﻿@if (TempData["Success"] is string okMessage)
+{
+    <div class="alert auth-alert auth-alert-success" role="status">@okMessage</div>
+}
+
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert auth-alert auth-alert-error" role="alert">@errorMessage</div>
+}
+
+@if (ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0)
+{
+    <div class="alert auth-alert auth-alert-error" role="alert">
+        @foreach (var error in entry.Errors)
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}

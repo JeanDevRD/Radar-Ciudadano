@@ -1,0 +1,143 @@
+@{
+    Layout = "_LayoutMap";
+    ViewData["Title"] = "Dashboard nacional";
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<div class="dash-hero">
+    <div>
+        <h1>Dashboard nacional</h1>
+        <p class="console-lead">Panorama general de la calidad de los servicios públicos. Solo datos agregados: nunca datos personales.</p>
+    </div>
+    <div class="dash-live-pill">
+        <span class="dash-live-dot" aria-hidden="true"></span>
+        <span>Observatorio Estatal</span>
+    </div>
+</div>
+
+<partial name="_ConsoleAlerts" />
+
+<div data-dashboard="national"
+     data-url="@Url.Action("NationalData", "Dashboard")"
+     data-institutional-url="@Url.Action("Institutional", "Dashboard")">
+
+    <partial name="_DashboardFilter" model="(false, new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>(), (string?)null)" />
+
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-xl-3">
+            <div class="console-card kpi kpi-primary h-100">
+                <div class="kpi-head">
+                    <p class="kpi-label">Total de reportes</p>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg class="icon" width="18" height="18"><use href="#i-file-text" /></svg>
+                    </span>
+                </div>
+                <p class="kpi-value" id="kpiTotal">—</p>
+                <p class="kpi-note">Todas las instituciones activas</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="console-card kpi kpi-teal h-100">
+                <div class="kpi-head">
+                    <p class="kpi-label">Instituciones activas</p>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg class="icon" width="18" height="18"><use href="#i-landmark" /></svg>
+                    </span>
+                </div>
+                <p class="kpi-value" id="kpiInstitutions">—</p>
+                <p class="kpi-note">En monitoreo estatal</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="console-card kpi kpi-purple h-100">
+                <div class="kpi-head">
+                    <p class="kpi-label">Resolución global</p>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg class="icon" width="18" height="18"><use href="#i-shield" /></svg>
+                    </span>
+                </div>
+                <p class="kpi-value" id="kpiResolvedRate">—</p>
+                <p class="kpi-note">Promedio ponderado nacional</p>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="console-card kpi kpi-brick h-100">
+                <div class="kpi-head">
+                    <p class="kpi-label">Alertas tempranas</p>
+                    <span class="kpi-icon" aria-hidden="true">
+                        <svg class="icon" width="18" height="18"><use href="#i-alert" /></svg>
+                    </span>
+                </div>
+                <p class="kpi-value" id="kpiAlerts">—</p>
+                <p class="kpi-note">Términos en alza (+30% semanal)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="console-card chart-card mb-3">
+        <div class="console-card-header">
+            <span>Comparativa interinstitucional</span>
+            <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary">Desempeño por entidad</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table console-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Institución</th>
+                        <th scope="col" class="text-end">Reportes</th>
+                        <th scope="col" class="text-end">% resuelto</th>
+                        <th scope="col" class="text-end">Primera respuesta</th>
+                        <th scope="col" class="text-end">Cierre</th>
+                        <th scope="col">Sentimiento predominante</th>
+                        <th scope="col" class="text-end">Detalle</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingBody">
+                    <tr><td colspan="7" class="text-center text-body-secondary py-4">Cargando…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <partial name="_ChartCard" model='("chartCategories", "Categorías más frecuentes en el Estado")' />
+        </div>
+
+        <div class="col-lg-6">
+            <div class="console-card chart-card h-100">
+                <div class="console-card-header">
+                    <span>Palabras clave más frecuentes</span>
+                    <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary">Tendencias</span>
+                </div>
+                <div class="console-card-body">
+                    <div id="keywordCloud" class="keyword-cloud" aria-label="Nube de palabras clave"></div>
+                    <p id="keywordCloudEmpty" class="chart-empty" hidden>Sin palabras clave en este periodo.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="console-card chart-card">
+                <div class="console-card-header">
+                    <span>Alertas: problemas que crecen en varias instituciones</span>
+                    <span class="badge rounded-pill text-bg-danger-subtle text-danger border border-danger-subtle fw-semibold">Detección semanal</span>
+                </div>
+                <div class="console-card-body">
+                    <p class="small text-body-secondary mb-3">
+                        Términos que aparecen en 2 o más instituciones, con al menos 5 reportes esta semana y un
+                        crecimiento de 30% o más frente a la semana anterior. No depende del periodo elegido arriba.
+                    </p>
+                    <ul id="alertList" class="alert-list list-unstyled mb-0"></ul>
+                    <p id="alertListEmpty" class="chart-empty" hidden>No hay alertas activas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

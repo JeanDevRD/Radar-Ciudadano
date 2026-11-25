@@ -1,0 +1,36 @@
+﻿@* Equivalente de _AuthAlerts para la consola. Acepta las dos convenciones que
+   ya existen en el proyecto: SuccessMessage / ErrorMessage (UserController)
+   y Success / Error (LoginController). Cada vista lo llama donde quiere las alertas. *@
+@{
+    var okMessage = TempData["SuccessMessage"] as string ?? TempData["Success"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string ?? TempData["Error"] as string;
+    var modelErrors = ViewData.ModelState.TryGetValue(string.Empty, out var entry)
+        ? entry.Errors.Select(e => e.ErrorMessage).ToList()
+        : new List<string>();
+}
+
+@if (!string.IsNullOrEmpty(okMessage))
+{
+    <div class="alert console-alert console-alert-success alert-dismissible fade show" role="status">
+        @okMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert console-alert console-alert-error alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (modelErrors.Count > 0)
+{
+    <div class="alert console-alert console-alert-error" role="alert">
+        @foreach (var message in modelErrors)
+        {
+            <div>@message</div>
+        }
+    </div>
+}

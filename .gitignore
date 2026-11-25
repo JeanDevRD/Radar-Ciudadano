@@ -1,0 +1,19 @@
+# Visual Studio / VS Code
+.vs/
+.vscode/
+Storage/
+*.user
+
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Logs
+*.log
+
+# Secretos / configuración local
+*.env
+**/appsettings.json
+**/appsettings.Development.json
+**/appsettings.Production.json
+

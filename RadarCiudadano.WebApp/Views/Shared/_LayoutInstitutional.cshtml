@@ -1,0 +1,203 @@
+﻿@using RadarCiudadano.Core.Application.Interfaces
+@inject IAccountServiceForWebApp AccountService
+@inject IInstitutionService InstitutionService
+@{
+    var currentUser = await AccountService.GetCurrentUserAsync();
+    var institution = currentUser?.InstitucionId is int instId
+        ? await InstitutionService.GetDtoById(instId)
+        : null;
+
+    var brandName = institution is null
+        ? null
+        : (string.IsNullOrWhiteSpace(institution.Acronym) ? institution.Name : institution.Acronym);
+    var brandInitials = string.IsNullOrEmpty(brandName)
+        ? ""
+        : brandName[..Math.Min(2, brandName.Length)].ToUpperInvariant();
+
+    var fullName = currentUser is null ? "" : $"{currentUser.Name} {currentUser.LastName}".Trim();
+    var initials = currentUser is null
+        ? "?"
+        : $"{FirstLetter(currentUser.Name)}{FirstLetter(currentUser.LastName)}";
+
+    var roleLabel = currentUser?.Role switch
+    {
+        "Map" => "Administrador General (MAP)",
+        "Administrator" => "Administrador institucional",
+        "Manager" => "Gestor institucional",
+        _ => ""
+    };
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isAdmin = User.IsInRole("Administrator");
+
+    // Menú según el rol (Módulo 12). Los enlaces a vistas que aún no existen
+    // se generan igual; darán 404 hasta que se creen.
+    var menu = isAdmin
+        ? new[]
+        {
+            (Label: "Dashboard",           Controller: "Dashboard",            Action: "Institutional",  Icon: "i-dashboard"),
+            (Label: "Reportes",            Controller: "Reports",             Action: "Index",          Icon: "i-file-text"),
+            (Label: "Incidentes",          Controller: "Incidents",           Action: "Index",          Icon: "i-alert"),
+            (Label: "Usuarios",            Controller: "User",                 Action: "Index",          Icon: "i-users"),
+            (Label: "Áreas",               Controller: "Area",                Action: "Index",          Icon: "i-layers"),
+            (Label: "Categorías",          Controller: "Category",           Action: "Index",          Icon: "i-tag"),
+            (Label: "Fuentes de ingesta", Controller: "SourceConfiguration", Action: "Index", Icon: "i-rss"),
+            (Label: "Auditoría",           Controller: "AuditLog",            Action: "Index",          Icon: "i-shield"),
+            (Label: "Cambiar contraseña",  Controller: "Login",                Action: "ChangePassword", Icon: "i-key")
+        }
+        : new[]
+        {
+            (Label: "Dashboard",           Controller: "Dashboard",            Action: "Institutional",  Icon: "i-dashboard"),
+            (Label: "Reportes",            Controller: "Reports",              Action: "Index",          Icon: "i-file-text"),
+            (Label: "Incidentes",          Controller: "Incidents",            Action: "Index",          Icon: "i-alert"),
+            (Label: "Cambiar contraseña",  Controller: "Login",                Action: "ChangePassword", Icon: "i-key")
+        };
+
+    static string FirstLetter(string? text) => string.IsNullOrEmpty(text) ? "" : text[..1].ToUpperInvariant();
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Radar Ciudadano</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/console.css" asp-append-version="true" />
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('rc_console_theme') === 'dark') {
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                    document.documentElement.setAttribute('data-console-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body class="console-body">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <partial name="_Icons" />
+
+    <div class="console">
+        <aside class="console-sidebar" id="consoleSidebar" aria-label="Navegación de la consola">
+            <a class="console-brand" asp-controller="Dashboard" asp-action="Institutional">
+                @if (institution is not null)
+                {
+                    <span class="console-brand-logo">
+                        @if (!string.IsNullOrEmpty(institution.LogoUrl))
+                        {
+                            <img src="@Url.Content("~/" + institution.LogoUrl)" alt="" />
+                        }
+                        else
+                        {
+                            <span class="console-brand-initials">@brandInitials</span>
+                        }
+                    </span>
+                    <span class="console-brand-text">
+                        <span>@brandName</span>
+                    </span>
+                }
+                else
+                {
+                    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+                        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M16 16 L16 2 A14 14 0 0 1 28 9 Z" fill="currentColor" opacity=".3" />
+                        <circle cx="21" cy="11" r="2.2" fill="#e0707b" />
+                    </svg>
+                    <span class="console-brand-text">
+                        <span>Radar</span>
+                        <span class="console-brand-sub">Ciudadano</span>
+                    </span>
+                }
+            </a>
+
+            <nav class="console-nav" aria-label="Menú principal">
+                <p class="console-nav-title">@(institution?.Name ?? "Navegación")</p>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var item in menu)
+                    {
+                        var active = string.Equals(item.Controller, currentController, StringComparison.OrdinalIgnoreCase);
+                        <li>
+                            <a class="console-link @(active ? "active" : "")"
+                               asp-controller="@item.Controller" asp-action="@item.Action"
+                               aria-current="@(active ? "page" : null)">
+                                <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#@item.Icon" /></svg>
+                                <span>@item.Label</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+
+            <div class="console-sidebar-foot">
+                <form asp-controller="Login" asp-action="Logout" method="post">
+                    <button type="submit" class="console-link console-link-btn">
+                        <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-logout" /></svg>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
+                <p class="console-tagline mb-0">Escuchamos. Analizamos. Mejoramos.</p>
+            </div>
+        </aside>
+
+        <div class="console-backdrop" id="consoleBackdrop"></div>
+
+        <div class="console-main">
+            <header class="console-topbar">
+                <button type="button" class="console-toggle" id="sidebarToggle"
+                        aria-controls="consoleSidebar" aria-expanded="false" aria-label="Abrir menú">
+                    <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu" /></svg>
+                </button>
+
+                <div class="console-topbar-right">
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Cambiar modo oscuro" aria-pressed="false" title="Alternar modo oscuro">
+                        <svg class="icon icon-moon" width="18" height="18" aria-hidden="true"><use href="#i-moon" /></svg>
+                        <svg class="icon icon-sun" width="18" height="18" aria-hidden="true"><use href="#i-sun" /></svg>
+                    </button>
+
+                    @if (currentUser is not null)
+                    {
+                        <div class="console-user">
+                            <div class="console-user-text">
+                                <span class="console-user-name">@fullName</span>
+                                <span class="console-user-role">@roleLabel</span>
+                            </div>
+                            <span class="avatar" aria-hidden="true">
+                                @if (!string.IsNullOrEmpty(currentUser.PhotoUrl))
+                                {
+                                    <img src="@Url.Content("~/" + currentUser.PhotoUrl)" alt="" />
+                                }
+                                else
+                                {
+                                    @initials
+                                }
+                            </span>
+                        </div>
+                    }
+                </div>
+            </header>
+
+            <main id="contenido" class="console-content">
+                @RenderBody()
+            </main>
+
+            <footer class="console-footer">
+                <span>Radar Ciudadano · Consola de gestión</span>
+                <span>&copy; @DateTime.Now.Year</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/console.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

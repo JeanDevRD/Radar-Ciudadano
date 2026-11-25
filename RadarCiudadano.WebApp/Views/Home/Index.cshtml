@@ -1,8 +1,125 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    Layout = "_LayoutAnonymous";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="gov-hero">
+    <svg class="hero-radar" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="radar-ring" cx="200" cy="200" r="62" />
+        <circle class="radar-ring" cx="200" cy="200" r="118" />
+        <circle class="radar-ring" cx="200" cy="200" r="174" />
+        <line class="radar-axis" x1="200" y1="20" x2="200" y2="380" />
+        <line class="radar-axis" x1="20" y1="200" x2="380" y2="200" />
+        <circle cx="272" cy="128" r="5.5" fill="#ff8a96" />
+        <circle cx="132" cy="150" r="5" fill="#8fb8ff" />
+        <circle cx="240" cy="272" r="5" fill="#8fb8ff" />
+    </svg>
+
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <h1>Si un servicio público te falló, cuéntanoslo</h1>
+                <p class="hero-lead mb-4">
+                    Tu reporte llega a la institución responsable y recibe un código para que veas cómo avanza.
+                    No necesitas crear una cuenta.
+                </p>
+                <a class="btn btn-light btn-lg" asp-controller="Public" asp-action="Report">Reportar un problema</a>
+                <p class="hero-note mt-3 mb-0">Puedes enviar tu reporte de forma anónima.</p>
+            </div>
+
+            <div class="col-lg-5">
+                <form class="hero-track" asp-controller="Public" asp-action="Track" method="post">
+                    <h2>Consultar mi caso</h2>
+                    <p class="text-body-secondary mb-3">Escribe el código que recibiste al enviar tu reporte.</p>
+                    <label for="trackingCode" class="form-label">Código de seguimiento</label>
+                    <input id="trackingCode" name="TrackingCode" type="text" maxlength="50"
+                           class="form-control form-control-lg text-uppercase mb-3" autocomplete="off"
+                           placeholder="Ejemplo: RC-2026-000123" required />
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Consultar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gov-section">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <h2 class="h3 mb-2">Qué puedes reportar</h2>
+                <p class="text-body-secondary mb-3">Cualquier situación en la que un servicio público no funcionó como debía.</p>
+                <a class="fw-semibold" asp-controller="Public" asp-action="Report">Empezar mi reporte</a>
+            </div>
+            <div class="col-lg-8">
+                <ul class="topics">
+                    <li>
+                        <h3 class="h6 mb-1">Un trámite que no avanza</h3>
+                        <p class="text-body-secondary mb-0">Llevas semanas esperando y nadie te da una razón.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 mb-1">Un servicio que falla</h3>
+                        <p class="text-body-secondary mb-0">Una plataforma caída o una oficina cerrada sin aviso.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 mb-1">Un mal trato</h3>
+                        <p class="text-body-secondary mb-0">Cómo te atendieron en una ventanilla, por teléfono o en línea.</p>
+                    </li>
+                    <li>
+                        <h3 class="h6 mb-1">Información confusa</h3>
+                        <p class="text-body-secondary mb-0">Nadie supo explicarte qué requisito te faltaba.</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gov-section gov-section-paper">
+    <div class="container">
+        <h2 class="h3 mb-2">Cómo funciona</h2>
+        <p class="text-body-secondary mb-4">Tres pasos, sin trámites ni registro previo.</p>
+
+        <ol class="steps">
+            <li class="step">
+                <span class="step-n">1</span>
+                <h3 class="h5">Cuéntanos qué pasó</h3>
+                <p class="text-body-secondary mb-0">Elige la institución, describe la situación y, si quieres, adjunta una foto o un documento.</p>
+            </li>
+            <li class="step">
+                <span class="step-n">2</span>
+                <h3 class="h5">Guarda tu código</h3>
+                <p class="text-body-secondary mb-0">Al enviar, te damos un código de seguimiento. Si dejas tu correo, también te lo enviamos ahí.</p>
+            </li>
+            <li class="step">
+                <span class="step-n">3</span>
+                <h3 class="h5">Sigue la respuesta</h3>
+                <p class="text-body-secondary mb-0">Con tu código ves en qué etapa está tu caso y lees las respuestas de la institución.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="gov-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="gov-note">
+                    <h2>Sobre tu privacidad</h2>
+                    <p class="mb-0">
+                        Tu correo es opcional. Si envías el reporte de forma anónima, la institución no lo verá:
+                        lo usamos solo para avisarte de los avances.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="gov-note is-emergency">
+                    <h2>¿Es una emergencia?</h2>
+                    <p class="mb-0">
+                        Si hay riesgo para la vida o la seguridad, llama al <strong>911</strong>.
+                        Radar Ciudadano no atiende emergencias.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
