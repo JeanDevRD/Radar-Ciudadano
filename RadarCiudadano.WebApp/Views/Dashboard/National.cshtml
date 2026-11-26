@@ -4,6 +4,7 @@
 }
 
 <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dashboard-plus.css" asp-append-version="true" />
 
 <div class="dash-hero">
     <div>
@@ -78,25 +79,45 @@
     <div class="console-card chart-card mb-3">
         <div class="console-card-header">
             <span>Comparativa interinstitucional</span>
-            <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary">Desempeño por entidad</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary" id="instHeatmapBadge" hidden></span>
+                <div class="comp-switch" role="group" aria-label="Modo de visualización">
+                    <button type="button" class="comp-switch-btn is-active" data-comp-view="table" aria-pressed="true">Tabla</button>
+                    <button type="button" class="comp-switch-btn" data-comp-view="heatmap" aria-pressed="false">Mapa de calor</button>
+                </div>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table console-table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Institución</th>
-                        <th scope="col" class="text-end">Reportes</th>
-                        <th scope="col" class="text-end">% resuelto</th>
-                        <th scope="col" class="text-end">Primera respuesta</th>
-                        <th scope="col" class="text-end">Cierre</th>
-                        <th scope="col">Sentimiento predominante</th>
-                        <th scope="col" class="text-end">Detalle</th>
-                    </tr>
-                </thead>
-                <tbody id="rankingBody">
-                    <tr><td colspan="7" class="text-center text-body-secondary py-4">Cargando…</td></tr>
-                </tbody>
-            </table>
+        <div id="compTableView">
+            <div class="table-responsive">
+                <table class="table console-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Institución</th>
+                            <th scope="col" class="text-end">Reportes</th>
+                            <th scope="col" class="text-end">% resuelto</th>
+                            <th scope="col" class="text-end">Primera respuesta</th>
+                            <th scope="col" class="text-end">Cierre</th>
+                            <th scope="col">Sentimiento predominante</th>
+                            <th scope="col" class="text-end">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                        <tr><td colspan="7" class="text-center text-body-secondary py-4">Cargando…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="compHeatmapView" class="console-card-body" hidden>
+            <div class="heat-scroll"><div id="instHeatmap" hidden></div></div>
+            <p id="instHeatmapEmpty" class="chart-empty" hidden>Todavía no hay instituciones activas.</p>
+            <div class="heat-foot" id="instHeatmapFoot" hidden>
+                <span id="instHeatmapSummary"></span>
+                <span class="inst-heat-legend">
+                    <span class="inst-heat-swatch is-good" aria-hidden="true"></span> Mejor
+                    <span class="inst-heat-swatch is-mid" aria-hidden="true"></span> Medio
+                    <span class="inst-heat-swatch is-bad" aria-hidden="true"></span> Crítico
+                </span>
+            </div>
         </div>
     </div>
 
