@@ -69,6 +69,7 @@ namespace RadarCiudadano.WebApp.Controllers
                 AreaId = filter.AreaId,
                 CategoryId = filter.CategoryId,
                 Priority = filter.Priority,
+                Sentiment = filter.Sentiment,
                 Status = filter.Status,
                 SourceChannel = filter.SourceChannel,
                 FromUtc = filter.From.HasValue ? DominicanTime.StartOfDayUtc(filter.From.Value) : null,

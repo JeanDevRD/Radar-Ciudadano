@@ -9,6 +9,7 @@
 }
 
 <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dashboard-plus.css" asp-append-version="true" />
 
 <div class="dash-hero">
     <div>
@@ -44,7 +45,8 @@ else
                         </span>
                     </div>
                     <p class="kpi-value" id="kpiTotal">—</p>
-                    <p class="kpi-note">En el periodo seleccionado</p>
+                    <div class="kpi-spark"><canvas id="sparkTotal" aria-hidden="true" hidden></canvas></div>
+                    <p class="kpi-note">En el periodo · línea: últimos 12 meses</p>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
@@ -86,18 +88,61 @@ else
         </div>
 
         <div class="row g-3">
-            <div class="col-lg-6"><partial name="_ChartCard" model='("chartCategory", "Reportes por categoría")' /></div>
-            <div class="col-lg-6"><partial name="_ChartCard" model='("chartArea", "Distribución por área")' /></div>
-            <div class="col-lg-4"><partial name="_ChartCard" model='("chartSource", "Canales de entrada")' /></div>
-            <div class="col-lg-4"><partial name="_ChartCard" model='("chartPriority", "Reportes por prioridad")' /></div>
-            <div class="col-lg-4"><partial name="_ChartCard" model='("chartSentiment", "Termómetro de sentimiento")' /></div>
+            <div class="col-lg-8"><partial name="_ChartCard" model='("chartTrend", "Tendencia: volumen mensual vs. tasa de resolución (12 meses)")' /></div>
 
-            <div class="col-12">
-                <partial name="_ChartCard" model='("chartTrend", "Tendencia: volumen mensual vs. tasa de resolución (12 meses)")' />
+            <div class="col-lg-4">
+                <div class="console-card chart-card h-100">
+                    <div class="console-card-header"><span>Termómetro de sentimiento</span></div>
+                    <div class="console-card-body">
+                        <div id="sentimentBar" hidden></div>
+                        <p id="sentimentBarEmpty" class="chart-empty" hidden>Sin datos en este periodo.</p>
+                    </div>
+                </div>
             </div>
 
-            <div class="col-12">
-                <div class="console-card chart-card">
+            <div class="col-lg-6">
+                <div class="console-card chart-card h-100">
+                    <div class="console-card-header"><span>Reportes por categoría</span></div>
+                    <div class="console-card-body">
+                        <ul id="rankCategory" class="rank-list" hidden></ul>
+                        <p id="rankCategoryEmpty" class="chart-empty" hidden>Sin datos en este periodo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="console-card chart-card h-100">
+                    <div class="console-card-header"><span>Distribución por área</span></div>
+                    <div class="console-card-body rank-teal">
+                        <ul id="rankArea" class="rank-list" hidden></ul>
+                        <p id="rankAreaEmpty" class="chart-empty" hidden>Sin datos en este periodo.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="console-card chart-card h-100">
+                    <div class="console-card-header">
+                        <span>¿Cuándo llegan los reportes? Día y hora</span>
+                        <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary" id="heatmapBadge" hidden></span>
+                    </div>
+                    <div class="console-card-body">
+                        <div class="heat-scroll"><div id="heatmap" hidden></div></div>
+                        <p id="heatmapEmpty" class="chart-empty" hidden>Sin datos en este periodo.</p>
+                        <div class="heat-foot">
+                            <span id="heatmapSummary"></span>
+                            <span class="heat-scale">Menos <i aria-hidden="true"></i> Más</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4"><partial name="_ChartCard" model='("chartPriority", "Reportes por prioridad")' /></div>
+
+            <div class="col-lg-4"><partial name="_ChartCard" model='("chartSource", "Canales de entrada")' /></div>
+
+            <div class="col-lg-8">
+                <div class="console-card chart-card h-100">
                     <div class="console-card-header">
                         <span>Palabras clave más frecuentes</span>
                         <span class="badge rounded-pill text-bg-light border fw-semibold text-secondary">Temas emergentes</span>

@@ -24,14 +24,14 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
 
         public async Task<string> GenerateContentAsync(string prompt, bool jsonResponse = false, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_settings.ApiKey))
+            var apiKeys = _settings.GetConfiguredApiKeys();
+            if (apiKeys.Count == 0)
             {
                 throw new InvalidOperationException("La API key de Gemini no está configurada (AiSettings:ApiKey).");
             }
 
             var requestUrl = $"{_settings.BaseUrl.TrimEnd('/')}/{_settings.Model}:generateContent";
-
-            var requestBody = new
+            var payload = JsonSerializer.Serialize(new
             {
                 contents = new[]
                 {
@@ -43,39 +43,65 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
                     temperature = 0.2,
                     thinkingConfig = new { thinkingBudget = 0 }
                 }
-            };
+            });
 
-            using var request = new HttpRequestMessage(HttpMethod.Post, requestUrl)
-            {
-                Content = new StringContent(JsonSerializer.Serialize(requestBody), Encoding.UTF8, "application/json")
-            };
-         
-            request.Headers.Add("x-goog-api-key", _settings.ApiKey);
+            Exception? lastError = null;
 
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+            for (var i = 0; i < apiKeys.Count; i++)
+            {
+                var apiKey = apiKeys[i];
+                var hasNext = i < apiKeys.Count - 1;
 
-            string responseText;
-            HttpResponseMessage response;
-            try
-            {
-                response = await _httpClient.SendAsync(request, timeout.Token);
-                responseText = await response.Content.ReadAsStringAsync(timeout.Token);
-            }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                throw new TimeoutException($"Gemini no respondió en {_settings.TimeoutSeconds} segundos.");
-            }
-
-            using (response)
-            {
-                if (!response.IsSuccessStatusCode)
+                using var request = new HttpRequestMessage(HttpMethod.Post, requestUrl)
                 {
-                    _logger.LogError("Gemini API respondió con error {StatusCode}: {Body}", response.StatusCode, responseText);
-                    throw new InvalidOperationException($"Error al invocar Gemini API: {response.StatusCode}");
+                    Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                };
+                request.Headers.Add("x-goog-api-key", apiKey);
+
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(TimeSpan.FromSeconds(_settings.TimeoutSeconds));
+
+                string responseText;
+                HttpResponseMessage response;
+                try
+                {
+                    response = await _httpClient.SendAsync(request, timeout.Token);
+                    responseText = await response.Content.ReadAsStringAsync(timeout.Token);
                 }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    lastError = new TimeoutException($"Gemini no respondió en {_settings.TimeoutSeconds} segundos.");
+                    if (hasNext)
+                    {
+                        _logger.LogWarning("Gemini API key #{Index} excedió el timeout; probando siguiente clave.", i + 1);
+                        continue;
+                    }
+                    throw lastError;
+                }
+
+                using (response)
+                {
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        _logger.LogError("Gemini API (key #{Index}) respondió con error {StatusCode}: {Body}", i + 1, response.StatusCode, responseText);
+                        lastError = new InvalidOperationException($"Error al invocar Gemini API: {response.StatusCode}");
+                        if (hasNext)
+                        {
+                            _logger.LogWarning("Probando siguiente API key de respaldo de Gemini (#{NextIndex}).", i + 2);
+                            continue;
+                        }
+                        throw lastError;
+                    }
+                }
+
+                return ExtractResponseText(responseText);
             }
 
+            throw lastError ?? new InvalidOperationException("No se pudo obtener respuesta de Gemini.");
+        }
+
+        private static string ExtractResponseText(string responseText)
+        {
             using var doc = JsonDocument.Parse(responseText);
 
             if (!doc.RootElement.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)

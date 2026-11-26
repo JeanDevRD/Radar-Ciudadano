@@ -1,0 +1,387 @@
+/* Complemento de dashboard.css. Se carga después de él en Institutional.cshtml. */
+
+:root {
+    --heat-base: #eaf1fb;
+    --heat-max: #1f4e8c;
+    --rank-track: #eef2f8;
+}
+
+[data-console-theme="dark"] {
+    --heat-base: rgba(255, 255, 255, .05);
+    --heat-max: #60a5fa;
+    --rank-track: rgba(255, 255, 255, .07);
+}
+
+/* ---------- Sparkline en KPI ---------- */
+
+.kpi-spark {
+    position: relative;
+    height: 36px;
+    margin: -.1rem 0 .5rem;
+}
+
+/* ---------- Ranking con barras ---------- */
+
+.rank-list {
+    display: grid;
+    gap: .95rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rank-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .35rem;
+    font-size: .9rem;
+}
+
+.rank-name {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+    min-width: 0;
+}
+
+.rank-pos {
+    flex: 0 0 auto;
+    min-width: 1.1rem;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--bs-secondary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.rank-label {
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rank-val {
+    flex: 0 0 auto;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.rank-val small {
+    margin-left: .4rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+}
+
+.rank-track {
+    height: 8px;
+    overflow: hidden;
+    background: var(--rank-track);
+    border-radius: 999px;
+}
+
+.rank-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1f4e8c, #3b8ea5);
+    border-radius: 999px;
+    transition: width .7s cubic-bezier(.22, 1, .36, 1);
+}
+
+.rank-teal .rank-fill {
+    background: linear-gradient(90deg, #0f766e, #2dd4bf);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rank-fill { transition: none; }
+}
+
+/* ---------- Sentimiento: barra apilada ---------- */
+
+.seg-headline {
+    margin: 0 0 1rem;
+    font-size: .9rem;
+    color: var(--bs-secondary-color);
+}
+
+.seg-headline strong {
+    display: block;
+    font-family: var(--font-title);
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: var(--ink);
+}
+
+.seg-bar {
+    display: flex;
+    gap: 3px;
+    height: 16px;
+    margin-bottom: 1.1rem;
+}
+
+.seg {
+    min-width: 6px;
+    border-radius: 6px;
+}
+
+.seg-legend {
+    display: grid;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .88rem;
+}
+
+.seg-legend li {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.seg-dot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.seg-name {
+    flex: 1;
+    color: var(--ink);
+}
+
+.seg-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+}
+
+/* ---------- Mapa de calor día × hora ---------- */
+
+.heat-scroll {
+    overflow-x: auto;
+}
+
+.heat {
+    display: grid;
+    grid-template-columns: 2.4rem repeat(24, minmax(14px, 1fr));
+    gap: 3px;
+    min-width: 560px;
+}
+
+.heat-hour,
+.heat-day {
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+
+.heat-hour {
+    text-align: center;
+}
+
+.heat-day {
+    align-self: center;
+}
+
+.heat-cell {
+    aspect-ratio: 1;
+    min-height: 14px;
+    background: color-mix(in srgb, var(--heat-max) calc(var(--v) * 100%), var(--heat-base));
+    border-radius: 4px;
+}
+
+.heat-cell:hover {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+.heat-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1rem;
+    font-size: .85rem;
+    color: var(--bs-secondary-color);
+}
+
+.heat-scale {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+}
+
+.heat-scale i {
+    width: 7rem;
+    height: 8px;
+    background: linear-gradient(90deg, var(--heat-base), var(--heat-max));
+    border-radius: 999px;
+}
+
+/* ---------- Tarjetas ---------- */
+
+[data-dashboard] .console-card-body > .chart-empty:only-child {
+    min-height: 160px;
+}
+
+/* ---------- Mapa de calor: instituciones × indicadores ---------- */
+
+.inst-heat {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.5fr) repeat(5, minmax(96px, 1fr));
+    gap: 6px;
+    min-width: 640px;
+    align-items: stretch;
+}
+
+.inst-heat-head {
+    padding: .35rem .5rem;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
+
+    .inst-heat-head:first-child {
+        text-align: left;
+    }
+
+.inst-heat-name {
+    display: flex;
+    align-items: center;
+    padding: .5rem .6rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--rank-track);
+    border-radius: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+    a.inst-heat-name:hover {
+        color: #1f4e8c;
+        background: color-mix(in srgb, #1f4e8c 12%, var(--rank-track));
+    }
+
+[data-console-theme="dark"] a.inst-heat-name:hover {
+    color: #93c5fd;
+}
+
+.comp-switch {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--rank-track);
+    gap: 2px;
+}
+
+.comp-switch-btn {
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .25rem .6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+    .comp-switch-btn.is-active {
+        background: var(--bs-body-bg);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    }
+
+.inst-heat-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .45rem;
+    font-size: .82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border-radius: 8px;
+    text-align: center;
+    transition: transform .12s ease, outline-color .12s ease;
+}
+
+    .inst-heat-cell:hover {
+        outline: 2px solid var(--ink);
+        outline-offset: 1px;
+    }
+
+    .inst-heat-cell.is-empty {
+        color: var(--bs-secondary-color);
+        font-weight: 500;
+        background: var(--rank-track);
+    }
+
+    .inst-heat-cell.is-vol {
+        color: var(--ink);
+        background: color-mix(in srgb, var(--heat-max) calc(var(--v, 0) * 55%), var(--heat-base));
+    }
+
+    .inst-heat-cell.is-good {
+        color: #14532d;
+        background: color-mix(in srgb, #22c55e calc(18% + var(--v, 1) * 32%), #ecfdf5);
+    }
+
+    .inst-heat-cell.is-mid {
+        color: #78350f;
+        background: color-mix(in srgb, #f59e0b calc(20% + var(--v, 0.5) * 26%), #fffbeb);
+    }
+
+    .inst-heat-cell.is-bad {
+        color: #7f1d1d;
+        background: color-mix(in srgb, #ef4444 calc(20% + var(--v, 0.5) * 32%), #fef2f2);
+    }
+
+    .inst-heat-cell.is-neu {
+        color: var(--ink);
+        background: var(--rank-track);
+    }
+
+[data-console-theme="dark"] .inst-heat-cell.is-good {
+    color: #bbf7d0;
+    background: rgba(34, 197, 94, 0.24);
+}
+
+[data-console-theme="dark"] .inst-heat-cell.is-mid {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.24);
+}
+
+[data-console-theme="dark"] .inst-heat-cell.is-bad {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.26);
+}
+
+.inst-heat-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .75rem;
+}
+
+.inst-heat-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+    .inst-heat-swatch.is-good { background: #22c55e; }
+    .inst-heat-swatch.is-mid { background: #f59e0b; }
+    .inst-heat-swatch.is-bad { background: #ef4444; }

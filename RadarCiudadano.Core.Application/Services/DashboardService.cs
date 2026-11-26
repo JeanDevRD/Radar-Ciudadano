@@ -63,7 +63,8 @@ namespace RadarCiudadano.Core.Application.Services
                     ReportLabels.SentimentOptions, "Sin clasificar"),
                 Trend = Trend(institutionId),
                 Sla = Sla(query),
-                Keywords = Keywords(query)
+                Keywords = Keywords(query),
+                Heatmap = Heatmap(query)
             };
 
             return Task.FromResult(dto);
@@ -280,6 +281,26 @@ namespace RadarCiudadano.Core.Application.Services
                 .Select(x => Hours(x.RegistrationDate, x.ClosedDate!.Value)).ToList();
 
             return new SlaDto(AvgHours(first), AvgHours(closed), first.Count, closed.Count);
+        }
+
+        // Mapa de calor día × hora en hora local de RD (0 = lunes .. 6 = domingo, 0..23 h).
+        private static List<HeatmapCellDto> Heatmap(IQueryable<Report?> query)
+        {
+            var dates = query
+                .Select(r => r!.RegistrationDate)
+                .ToList();
+
+            return dates
+                .Select(dt => DominicanTime.ToLocal(dt))
+                .GroupBy(local => new
+                {
+                    Day = ((int)local.DayOfWeek + 6) % 7,
+                    local.Hour
+                })
+                .Select(g => new HeatmapCellDto(g.Key.Day, g.Key.Hour, g.Count()))
+                .OrderBy(c => c.Day)
+                .ThenBy(c => c.Hour)
+                .ToList();
         }
 
         private static List<KeywordCountDto> Keywords(IQueryable<Report?> query)
