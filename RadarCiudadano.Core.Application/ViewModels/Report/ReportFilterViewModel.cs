@@ -16,6 +16,9 @@ namespace RadarCiudadano.Core.Application.ViewModels.Report
         [Display(Name = "Prioridad")]
         public string? Priority { get; set; }
 
+        [Display(Name = "Sentimiento")]
+        public string? Sentiment { get; set; }
+
         [Display(Name = "Estado")]
         public string? Status { get; set; }
 

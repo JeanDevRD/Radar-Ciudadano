@@ -8,6 +8,8 @@ namespace RadarCiudadano.Core.Application.Helpers
     // (Para el ciudadano se usa CitizenStatus, que no distingue Pendiente de Abierto.)
     public static class ReportLabels
     {
+        public const string NegativeSentimentFilter = "Negatives";
+
         public static readonly IReadOnlyList<(string Value, string Label)> StatusOptions =
         [
             (nameof(ReportStatus.PendingClassification), "Pendiente de clasificación"),
