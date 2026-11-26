@@ -1,6 +1,8 @@
 ﻿using RadarCiudadano.Core.Application.DTOs.Report;
+using RadarCiudadano.Core.Application.Helpers;
 using RadarCiudadano.Core.Application.Interfaces;
 using RadarCiudadano.Core.Domain.Common;
+using RadarCiudadano.Core.Domain.Common.Enums;
 using RadarCiudadano.Core.Domain.Interfaces;
 
 namespace RadarCiudadano.Core.Application.Services
@@ -139,6 +141,18 @@ namespace RadarCiudadano.Core.Application.Services
             if (!string.IsNullOrWhiteSpace(filter.Priority))
             {
                 query = query.Where(r => r!.Priority == filter.Priority);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.Sentiment))
+            {
+                if (filter.Sentiment == ReportLabels.NegativeSentimentFilter)
+                {
+                    query = query.Where(r => r!.Sentiment == nameof(Sentiment.Negative) || r.Sentiment == nameof(Sentiment.VeryNegative));
+                }
+                else
+                {
+                    query = query.Where(r => r!.Sentiment == filter.Sentiment);
+                }
             }
 
             if (!string.IsNullOrWhiteSpace(filter.Status))

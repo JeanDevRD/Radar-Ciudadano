@@ -10,6 +10,7 @@ namespace RadarCiudadano.Core.Application.DTOs.Report
         public int? AreaId { get; set; }
         public int? CategoryId { get; set; }
         public string? Priority { get; set; }
+        public string? Sentiment { get; set; }
         public string? Status { get; set; }
         public string? SourceChannel { get; set; }
         public DateTime? FromUtc { get; set; }
