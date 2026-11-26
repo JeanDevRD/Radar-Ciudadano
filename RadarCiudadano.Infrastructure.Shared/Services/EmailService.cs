@@ -19,7 +19,18 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
 
        
 
-        public async Task SendEmailAsync(EmailRequestDto emailRequest)
+        public Task SendEmailAsync(EmailRequestDto emailRequest)
+        {
+            // Ejecución en segundo plano para no bloquear la respuesta HTTP
+            _ = Task.Run(async () =>
+            {
+                await ExecuteSendEmailAsync(emailRequest);
+            });
+
+            return Task.CompletedTask;
+        }
+
+        private async Task ExecuteSendEmailAsync(EmailRequestDto emailRequest)
         {
             try
             {
@@ -53,6 +64,7 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
 
                 email.Body = bodyBuilder.ToMessageBody();
                 using MailKit.Net.Smtp.SmtpClient smtp = new();
+                smtp.Timeout = 10000; // 10 segundos máximo para evitar bloquear recursos
                 await smtp.ConnectAsync(_mailSettings.SmtpHost, _mailSettings.SmtpPort, MailKit.Security.SecureSocketOptions.StartTls);
                 await smtp.AuthenticateAsync(_mailSettings.SmtpUser, _mailSettings.SmtpPass);
                 await smtp.SendAsync(email);
@@ -60,7 +72,7 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "An exception occured {Exception}.", ex);
+                _logger.LogError(ex, "Ocurrió un error al enviar correo en segundo plano para el asunto {Subject}.", emailRequest.Subject);
             }
         }
     }
