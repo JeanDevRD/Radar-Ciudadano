@@ -11,6 +11,8 @@ namespace RadarCiudadano.Core.Application.DTOs.Dashboard
 
     public record KeywordCountDto(string Term, int Count);
 
+    public record HeatmapCellDto(int Day, int Hour, int Count);
+
     public class InstitutionalDashboardDto
     {
         public int Total { get; set; }
@@ -22,6 +24,7 @@ namespace RadarCiudadano.Core.Application.DTOs.Dashboard
         public List<TrendPointDto> Trend { get; set; } = [];   // siempre los últimos 12 meses
         public SlaDto Sla { get; set; } = new(null, null, 0, 0);
         public List<KeywordCountDto> Keywords { get; set; } = [];
+        public List<HeatmapCellDto> Heatmap { get; set; } = [];
     }
 
     // ---------------------------------------------------------------------------------------------
