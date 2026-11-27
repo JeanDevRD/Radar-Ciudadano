@@ -1,0 +1,6 @@
+@Radar_Ciudadano_HostAddress = http://localhost:5049
+
+GET {{Radar_Ciudadano_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

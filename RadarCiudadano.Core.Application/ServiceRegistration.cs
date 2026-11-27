@@ -38,17 +38,22 @@ namespace RadarCiudadano.Core.Application
             service.AddScoped<IReportIntakeService, ReportIntakeService>();
             service.AddScoped<IIncidentQuery, IncidentQuery>();
             service.AddScoped<IAiClassificationContextFactory, AiClassificationContextFactory>();
-            service.AddHostedService<AiRetryJob>();
             service.AddScoped<IReportTrackingService, ReportTrackingService>();
             service.AddScoped<IReportQueryService, ReportQueryService>();
             service.AddScoped<IReportWorkflowService, ReportWorkflowService>();
             service.AddScoped<IIncidentWorkflowService, IncidentWorkflowService>();
             service.AddScoped<IIncidentQueryService, IncidentQueryService>();
             service.AddScoped<ISourceIngestionService, SourceIngestionService>();
-            service.AddHostedService<SourceIngestionJob>();
             service.AddScoped<IDashboardService, DashboardService>();
 
             #endregion
+        }
+
+        // Los jobs en segundo plano solo deben correr en un proceso (el MVC), no en instancias paralelas como la Web API.
+        public static void AddBackgroundJobs(this IServiceCollection service)
+        {
+            service.AddHostedService<AiRetryJob>();
+            service.AddHostedService<SourceIngestionJob>();
         }
     }
 }
