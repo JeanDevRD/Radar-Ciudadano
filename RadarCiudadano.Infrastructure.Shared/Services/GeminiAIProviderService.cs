@@ -90,6 +90,7 @@ namespace RadarCiudadano.Infrastructure.Shared.Services
                             _logger.LogWarning("Probando siguiente API key de respaldo de Gemini (#{NextIndex}).", i + 2);
                             continue;
                         }
+                        _logger.LogWarning("No hay más API keys de respaldo de Gemini configuradas (total cargadas: {Count}).", apiKeys.Count);
                         throw lastError;
                     }
                 }

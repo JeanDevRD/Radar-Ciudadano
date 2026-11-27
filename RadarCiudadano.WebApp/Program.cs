@@ -57,7 +57,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok("ok")).AllowAnonymous();
+app.MapMethods("/health", ["GET", "HEAD"], () => Results.Ok("ok")).AllowAnonymous();
 
 app.MapControllerRoute(
     name: "default",

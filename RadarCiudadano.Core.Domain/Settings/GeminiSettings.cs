@@ -7,6 +7,7 @@ namespace RadarCiudadano.Core.Domain.Settings
     public class GeminiSettings
     {
         public string ApiKey { get; set; } = string.Empty;   // solo user-secrets / variables de entorno
+        public string? FallbackApiKey { get; set; }          // admite una clave o varias separadas por coma
         public List<string> FallbackApiKeys { get; set; } = [];
         public required string Model { get; set; }
         public required string BaseUrl { get; set; }
@@ -15,17 +16,24 @@ namespace RadarCiudadano.Core.Domain.Settings
         public IReadOnlyList<string> GetConfiguredApiKeys()
         {
             var keys = new List<string>();
-            if (!string.IsNullOrWhiteSpace(ApiKey))
+            void AddKeys(string? raw)
             {
-                keys.Add(ApiKey.Trim());
+                if (string.IsNullOrWhiteSpace(raw)) return;
+                foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (!string.IsNullOrWhiteSpace(part) && !keys.Contains(part, StringComparer.Ordinal))
+                    {
+                        keys.Add(part);
+                    }
+                }
             }
+
+            AddKeys(ApiKey);
+            AddKeys(FallbackApiKey);
 
             foreach (var extra in FallbackApiKeys)
             {
-                if (!string.IsNullOrWhiteSpace(extra) && !keys.Contains(extra.Trim(), StringComparer.Ordinal))
-                {
-                    keys.Add(extra.Trim());
-                }
+                AddKeys(extra);
             }
 
             return keys;
