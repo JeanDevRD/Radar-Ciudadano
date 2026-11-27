@@ -14,6 +14,7 @@ builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddSharedLayer(builder.Configuration);
 builder.Services.AddIdentityLayer(builder.Configuration);
 builder.Services.AddApplicationLayer();
+builder.Services.AddBackgroundJobs();
 builder.Services.AddDataProtection().SetApplicationName("RadarCiudadano");
 
 builder.Services.AddControllersWithViews(o =>
@@ -57,7 +58,7 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/health", () => Results.Ok("ok")).AllowAnonymous();
+app.MapMethods("/health", ["GET", "HEAD"], () => Results.Ok("ok")).AllowAnonymous();
 
 app.MapControllerRoute(
     name: "default",
