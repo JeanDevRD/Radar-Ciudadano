@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Radar Ciudadano - Public API v1",
+    "_postman_id": "a026a5eb-cd27-440b-936d-de2fc5075c8f",
+    "description": "Colección de endpoints públicos de Radar Ciudadano (/api/v1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:7266",
+      "type": "string"
+    },
+    {
+      "key": "trackingCode",
+      "value": "RC-2026-000001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "health" ]
+        }
+      }
+    },
+    {
+      "name": "Listar instituciones activas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/institutions",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "v1", "institutions" ]
+        }
+      }
+    },
+    {
+      "name": "Crear reporte ciudadano",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionId\": 1,\n  \"subject\": \"Demora en entrega de documentos\",\n  \"comment\": \"Llevo dos semanas esperando respuesta de mi solicitud en la oficina principal.\",\n  \"isAnonymous\": true,\n  \"contactEmail\": null\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "v1", "reports" ]
+        }
+      }
+    },
+    {
+      "name": "Consultar reporte por código",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reports/{{trackingCode}}",
+          "host": [ "{{baseUrl}}" ],
+          "path": [ "api", "v1", "reports", "{{trackingCode}}" ]
+        }
+      }
+    }
+  ]
+}
