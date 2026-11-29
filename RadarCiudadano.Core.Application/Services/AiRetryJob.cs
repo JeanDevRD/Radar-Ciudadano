@@ -15,6 +15,11 @@ namespace RadarCiudadano.Core.Application.Services
     {
         private static readonly TimeSpan Interval = TimeSpan.FromMinutes(10);
 
+        // Free Tier de Gemini: 5 RPM → 1 solicitud cada 13 s garantiza no superar 4,6 RPM.
+        // Si hay más de una API key configurada en GeminiSettings, el límite efectivo se multiplica
+        // por el número de claves (cada clave tiene su propio cupo independiente).
+        private static readonly TimeSpan AiCallDelay = TimeSpan.FromSeconds(13);
+
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<AiRetryJob> _logger;
 
@@ -63,6 +68,7 @@ namespace RadarCiudadano.Core.Application.Services
 
             _logger.LogInformation("AiRetryJob: reprocesando {Count} reportes pendientes de clasificación.", pending.Count);
 
+            var processed = 0;
             foreach (var report in pending)
             {
                 if (cancellationToken.IsCancellationRequested)
@@ -70,13 +76,22 @@ namespace RadarCiudadano.Core.Application.Services
                     break;
                 }
 
+                // Pausa entre llamadas para no superar el límite de 5 RPM del Free Tier de Gemini.
+                // Se omite antes del primer reporte; a partir del segundo se espera AiCallDelay.
+                if (processed > 0)
+                {
+                    await Task.Delay(AiCallDelay, cancellationToken);
+                }
+
                 try
                 {
                     await RetryOneAsync(report, reports, histories, contextFactory, classifier, audit, cancellationToken);
+                    processed++;
                 }
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "AiRetryJob falló al reprocesar el reporte {TrackingCode}.", report.TrackingCode);
+                    processed++;
                 }
             }
         }
