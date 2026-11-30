@@ -84,7 +84,6 @@
                     <th scope="col">Fecha y hora (RD)</th>
                     <th scope="col">Usuario</th>
                     <th scope="col">Acción</th>
-                    <th scope="col">Entidad</th>
                     <th scope="col">IP</th>
                     <th scope="col" class="text-end">Detalle</th>
                 </tr>
@@ -93,7 +92,7 @@
                 @if (logs.Items.Count == 0)
                 {
                     <tr>
-                        <td colspan="6" class="text-center text-body-secondary py-5">
+                        <td colspan="5" class="text-center text-body-secondary py-5">
                             @if (hasFilters)
                             {
                                 <span>Ningún registro coincide con los filtros. </span>
@@ -122,13 +121,6 @@
                             }
                         </td>
                         <td>@log.Action</td>
-                        <td>
-                            @log.EntityName
-                            @if (!string.IsNullOrEmpty(log.EntityId))
-                            {
-                                <span class="text-body-secondary">#@log.EntityId</span>
-                            }
-                        </td>
                         <td>@(string.IsNullOrEmpty(log.IpAddress) ? "—" : log.IpAddress)</td>
                         <td class="text-end">
                             @if (!string.IsNullOrWhiteSpace(log.Details))

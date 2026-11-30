@@ -1,0 +1,14 @@
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Sesión cerrada";
+}
+
+<h1>Otra persona ha iniciado sesión</h1>
+<p class="auth-lead">
+    Ya había una sesión activa en este navegador, por lo que se cerró automáticamente.
+    Vuelve a iniciar sesión para continuar.
+</p>
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-lg" asp-controller="Login" asp-action="Index">Ir a iniciar sesión</a>
+</div>
