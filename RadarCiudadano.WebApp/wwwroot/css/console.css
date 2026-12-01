@@ -371,14 +371,41 @@
         background: #f8f9fc;
     }
 
+.reports-table {
+    table-layout: auto;
+    font-size: .84rem;
+}
+
 .reports-table thead th,
 .reports-table tbody td {
-    padding: .72rem .65rem;
+    padding: .5rem .45rem;
+}
+
+.reports-table thead th {
+    font-size: .75rem;
+}
+
+.reports-table .badge-soft {
+    padding: .2rem .45rem;
+    font-size: .72rem;
+    white-space: normal;
+    display: inline-block;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.badge-status-col {
+    max-width: 115px;
 }
 
 .report-subject-cell {
-    min-width: 160px;
-    max-width: 230px;
+    min-width: 130px;
+    max-width: 175px;
+}
+
+.report-date-cell {
+    font-size: .78rem;
+    line-height: 1.2;
 }
 
 .user-cell {

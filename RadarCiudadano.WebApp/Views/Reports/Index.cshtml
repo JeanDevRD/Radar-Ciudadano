@@ -193,16 +193,19 @@
                             <input type="checkbox" class="form-check-input" name="reportIds" value="@r.Id"
                                    form="incidentForm" data-report-check aria-label="Seleccionar @r.TrackingCode" />
                         </td>
-                        <td class="text-nowrap"><span class="user-cell-name">@r.TrackingCode</span></td>
-                        <td class="text-nowrap">@DominicanTime.ToLocal(r.RegistrationDate).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-nowrap"><span class="user-cell-name fw-semibold small">@r.TrackingCode</span></td>
+                        <td class="report-date-cell text-nowrap">
+                            <div>@DominicanTime.ToLocal(r.RegistrationDate).ToString("dd/MM/yyyy")</div>
+                            <div class="text-body-secondary small">@DominicanTime.ToLocal(r.RegistrationDate).ToString("HH:mm")</div>
+                        </td>
                         <td class="report-subject-cell">
                             <span class="d-inline-block text-truncate w-100" title="@title">@title</span>
                             @if (r.HasAttachment)
                             {
-                                <span class="small text-body-secondary">Con adjunto</span>
+                                <span class="badge bg-secondary-subtle text-secondary small py-0 px-1">Adjunto</span>
                             }
                         </td>
-                        <td>@(r.CategoryName ?? "—")</td>
+                        <td class="small">@(r.CategoryName ?? "—")</td>
                         <td>
                             @if (string.IsNullOrEmpty(r.Priority))
                             {
@@ -223,11 +226,11 @@
                                 <span class="badge-soft @ReportLabels.SentimentBadge(r.Sentiment)">@ReportLabels.Sentiment(r.Sentiment)</span>
                             }
                         </td>
-                        <td><span class="badge-soft @ReportLabels.StatusBadge(r.Status)">@ReportLabels.Status(r.Status)</span></td>
-                        <td class="text-nowrap">@ReportLabels.Source(r.SourceChannel)</td>
-                        <td>@(r.AreaName ?? "—")</td>
+                        <td class="badge-status-col"><span class="badge-soft @ReportLabels.StatusBadge(r.Status)">@ReportLabels.Status(r.Status)</span></td>
+                        <td class="small text-nowrap">@ReportLabels.Source(r.SourceChannel)</td>
+                        <td class="small">@(r.AreaName ?? "—")</td>
                         <td class="text-end text-nowrap">
-                            <a class="btn btn-sm btn-outline-primary" asp-controller="Reports" asp-action="Details" asp-route-id="@r.Id">Ver detalle</a>
+                            <a class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.8rem;" asp-controller="Reports" asp-action="Details" asp-route-id="@r.Id">Ver</a>
                         </td>
                     </tr>
                 }

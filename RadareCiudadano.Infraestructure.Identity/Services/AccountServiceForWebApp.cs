@@ -72,6 +72,7 @@ namespace RadarCiudadano.Infraestructure.Identity.Services
 
             if (!result.Succeeded)
             {
+                response.HasError = true;
                 response.Errors.Add(result.IsLockedOut
                     ? "Tu cuenta ha sido bloqueada por múltiples intentos fallidos. Intenta de nuevo en 10 minutos."
                     : "Usuario o contraseña incorrectos.");

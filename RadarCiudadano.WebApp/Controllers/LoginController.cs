@@ -55,6 +55,12 @@ namespace RadarCiudadano.WebApp.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index(LoginViewModel model)
         {
+            var currentUser = await _accountService.GetCurrentUserAsync();
+            if (currentUser != null)
+            {
+                await _accountService.SignOutAsync();
+                return RedirectToAction("AnotherSession");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -93,6 +99,13 @@ namespace RadarCiudadano.WebApp.Controllers
             }
 
             return RedirectToAction("AccessDenied");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult AnotherSession()
+        {
+            return View();
         }
 
         [Authorize]
