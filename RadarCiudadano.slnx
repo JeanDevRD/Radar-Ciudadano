@@ -27,4 +27,7 @@
   <Folder Name="/src/presentation/app/">
     <Project Path="RadarCiudadano.WebApp/RadarCiudadano.WebApp.csproj" Id="0cc95f0e-3f0e-4aaf-8de6-7c9fa214505e" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Radar_Ciudadano.Tests/Radar_Ciudadano.Tests.csproj" Id="09b4aa59-6461-4c5d-a472-53d488efff70" />
+  </Folder>
 </Solution>
